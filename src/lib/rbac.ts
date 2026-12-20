@@ -20,7 +20,7 @@ export const NAV_ITEMS: NavItem[] = [
     label: "Servis",
     href: "/servis",
     icon: "Wrench",
-    roles: ["ADMIN", "KASIR", "MEKANIK", "GUDANG"],
+    roles: ["ADMIN", "KASIR", "MEKANIK"],
     group: "Operasional",
   },
   {
@@ -91,7 +91,7 @@ export const ROUTE_PERMISSIONS: Array<{ prefix: string; roles: RoleName[] }> = [
   { prefix: "/kendaraan", roles: ["ADMIN", "KASIR", "MEKANIK"] },
   { prefix: "/suku-cadang", roles: ["ADMIN", "KASIR", "MEKANIK", "GUDANG"] },
   { prefix: "/servis/baru", roles: ["ADMIN", "KASIR"] },
-  { prefix: "/servis", roles: ["ADMIN", "KASIR", "MEKANIK", "GUDANG"] },
+  { prefix: "/servis", roles: ["ADMIN", "KASIR", "MEKANIK"] },
   { prefix: "/dashboard", roles: ["ADMIN", "KASIR", "MEKANIK", "GUDANG"] },
 ];
 

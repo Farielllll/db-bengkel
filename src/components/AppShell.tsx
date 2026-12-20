@@ -129,6 +129,7 @@ export function AppShell({ user, lowStockCount = 0, children }: AppShellProps) {
     "Laporan & Sistem",
   ] as const;
   const canManageStock = user.role === "ADMIN" || user.role === "GUDANG";
+  const canAccessServis = user.role !== "GUDANG";
   const pageTitle = getPageTitle(pathname);
   const bengkelName =
     process.env.NEXT_PUBLIC_BENGKEL_NAME || "Bengkel Faye";
@@ -190,14 +191,16 @@ export function AppShell({ user, lowStockCount = 0, children }: AppShellProps) {
           ? `?q=${encodeURIComponent(cmdQuery.trim())}`
           : "";
         const [sRes, pRes] = await Promise.all([
-          fetch(`/api/servis${qParam}`, { signal: controller.signal }),
+          canAccessServis
+            ? fetch(`/api/servis${qParam}`, { signal: controller.signal })
+            : Promise.resolve(null),
           fetch(`/api/suku-cadang${qParam}`, { signal: controller.signal }),
         ]);
         const [sJson, pJson] = await Promise.all([
-          sRes.ok ? sRes.json() : Promise.resolve({ data: [] }),
+          sRes && sRes.ok ? sRes.json() : Promise.resolve({ data: [] }),
           pRes.ok ? pRes.json() : Promise.resolve({ data: [] }),
         ]);
-        setCmdServis((sJson.data || []).slice(0, 5));
+        setCmdServis(canAccessServis ? (sJson.data || []).slice(0, 5) : []);
         setCmdParts((pJson.data || []).slice(0, 4));
       } catch {
         // Ignore abort errors
@@ -209,7 +212,7 @@ export function AppShell({ user, lowStockCount = 0, children }: AppShellProps) {
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [cmdOpen, cmdQuery]);
+  }, [cmdOpen, cmdQuery, canAccessServis]);
 
   async function handleLogout() {
     setLoggingOut(true);
@@ -493,7 +496,11 @@ export function AppShell({ user, lowStockCount = 0, children }: AppShellProps) {
               >
                 <span className="inline-flex items-center gap-2 ui-muted truncate">
                   <Search className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  <span className="truncate">Cari plat, nota, stok...</span>
+                  <span className="truncate">
+                    {canAccessServis
+                      ? "Cari plat, nota, stok..."
+                      : "Cari suku cadang, SKU..."}
+                  </span>
                 </span>
                 <kbd className="font-tech text-[11px] px-1.5 py-0.5 rounded-[6px] ui-card shrink-0">
                   Ctrl K
@@ -561,15 +568,27 @@ export function AppShell({ user, lowStockCount = 0, children }: AppShellProps) {
           <LayoutDashboard className="w-4 h-4" aria-hidden="true" />
           <span>Dashboard</span>
         </Link>
-        <Link
-          href="/servis"
-          className={`ui-nav-btn min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-[11px] ${
-            pathname.startsWith("/servis") ? "is-active" : ""
-          }`}
-        >
-          <Wrench className="w-4 h-4" aria-hidden="true" />
-          <span>Servis</span>
-        </Link>
+        {canAccessServis ? (
+          <Link
+            href="/servis"
+            className={`ui-nav-btn min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-[11px] ${
+              pathname.startsWith("/servis") ? "is-active" : ""
+            }`}
+          >
+            <Wrench className="w-4 h-4" aria-hidden="true" />
+            <span>Servis</span>
+          </Link>
+        ) : (
+          <Link
+            href="/mutasi-stok"
+            className={`ui-nav-btn min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-[11px] ${
+              pathname.startsWith("/mutasi-stok") ? "is-active" : ""
+            }`}
+          >
+            <ArrowLeftRight className="w-4 h-4" aria-hidden="true" />
+            <span>Mutasi</span>
+          </Link>
+        )}
         <Link
           href="/suku-cadang"
           className={`ui-nav-btn min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-[11px] ${
@@ -616,10 +635,18 @@ export function AppShell({ user, lowStockCount = 0, children }: AppShellProps) {
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && cmdQuery.trim()) {
                     setCmdOpen(false);
-                    router.push(`/servis?q=${encodeURIComponent(cmdQuery.trim())}`);
+                    router.push(
+                      canAccessServis
+                        ? `/servis?q=${encodeURIComponent(cmdQuery.trim())}`
+                        : "/suku-cadang"
+                    );
                   }
                 }}
-                placeholder="Ketik plat nomor, nomor nota, pelanggan, atau SKU..."
+                placeholder={
+                  canAccessServis
+                    ? "Ketik plat nomor, nomor nota, pelanggan, atau SKU..."
+                    : "Ketik nama suku cadang, SKU, atau lokasi rak..."
+                }
                 className="w-full bg-transparent text-sm outline-none"
                 style={{ color: "var(--text-primary)" }}
               />

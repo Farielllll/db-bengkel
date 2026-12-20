@@ -37,7 +37,7 @@ const createServisSchema = z.object({
 });
 
 export async function GET(request: NextRequest) {
-  const auth = await requireApiAuth(["ADMIN", "KASIR", "MEKANIK", "GUDANG"]);
+  const auth = await requireApiAuth(["ADMIN", "KASIR", "MEKANIK"]);
   if (auth.errorResponse) return auth.errorResponse;
 
   try {
