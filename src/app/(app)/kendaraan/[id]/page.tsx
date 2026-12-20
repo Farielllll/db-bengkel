@@ -29,7 +29,7 @@ interface KendaraanDetail {
   noRangka: string | null;
   noMesin: string | null;
   kilometerTerakhir: number;
-  pelanggan: { namaPelanggan: string; noHp: string; alamat: string | null };
+  pelanggan: { namaPelanggan: string; noHp?: string | null; alamat?: string | null };
   merek: { namaMerek: string };
   transaksiServis: Array<{
     id: number;
@@ -145,12 +145,16 @@ export default function KendaraanHistoryPage() {
           <p className="mt-2 font-bold">
             {data.pelanggan.namaPelanggan}
           </p>
-          <p className="text-xs font-tech ui-muted mt-0.5">
-            {data.pelanggan.noHp}
-          </p>
-          <p className="text-xs ui-muted mt-1">
-            {data.pelanggan.alamat || "-"}
-          </p>
+          {role !== "MEKANIK" && data.pelanggan.noHp && (
+            <p className="text-xs font-tech ui-muted mt-0.5">
+              {data.pelanggan.noHp}
+            </p>
+          )}
+          {role !== "MEKANIK" && (
+            <p className="text-xs ui-muted mt-1">
+              {data.pelanggan.alamat || "-"}
+            </p>
+          )}
         </div>
 
         <div className="ui-card p-5">

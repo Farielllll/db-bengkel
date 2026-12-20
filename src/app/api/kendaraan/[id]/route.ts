@@ -29,10 +29,13 @@ export async function GET(
   if (!id) return NextResponse.json({ error: "ID tidak valid" }, { status: 400 });
 
   try {
+    const isMekanik = auth.user.role === "MEKANIK";
     const data = await prisma.kendaraan.findUnique({
       where: { id },
       include: {
-        pelanggan: true,
+        pelanggan: isMekanik
+          ? { select: { id: true, kodePelanggan: true, namaPelanggan: true } }
+          : true,
         merek: true,
         transaksiServis: {
           orderBy: { tanggalMasuk: "desc" },
@@ -40,7 +43,7 @@ export async function GET(
             mekanik: true,
             detailJasa: { include: { jasaServis: true } },
             detailSukuCadang: { include: { sukuCadang: true } },
-            pembayaran: true,
+            ...(!isMekanik ? { pembayaran: true } : {}),
           },
         },
       },

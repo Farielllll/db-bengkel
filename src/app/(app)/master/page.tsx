@@ -119,8 +119,10 @@ export default function MasterDataPage() {
       ]);
       const userRole = meJson.user?.role || "";
       setRole(userRole);
-      if (userRole === "GUDANG" && !role) {
+      if (userRole === "GUDANG") {
         setTab("katPart");
+      } else if (userRole === "KASIR" && tab === "katPart") {
+        setTab("jasa");
       }
       setMerekList(mJson.data || []);
       setKatJasaList(kjJson.data || []);
@@ -144,7 +146,33 @@ export default function MasterDataPage() {
   }, []);
 
   const isAdmin = role === "ADMIN";
+  const isGudang = role === "GUDANG";
+  const isKasir = role === "KASIR";
   const canManageKatPart = role === "ADMIN" || role === "GUDANG";
+
+  const visibleTabs: Array<{ key: TabKey; label: string }> = [
+    ...(!isGudang
+      ? [
+          { key: "jasa" as const, label: `Katalog Jasa (${jasaList.length})` },
+          {
+            key: "katJasa" as const,
+            label: `Kategori Jasa (${katJasaList.length})`,
+          },
+          {
+            key: "merek" as const,
+            label: `Merek Kendaraan (${merekList.length})`,
+          },
+        ]
+      : []),
+    ...(!isKasir
+      ? [
+          {
+            key: "katPart" as const,
+            label: `Kategori Suku Cadang (${katPartList.length})`,
+          },
+        ]
+      : []),
+  ];
 
   async function postJson(
     url: string,
@@ -282,10 +310,14 @@ export default function MasterDataPage() {
     <div className="space-y-6">
       <div>
         <h1 className="fluid-h1 font-bold">
-          Katalog &amp; Tarif
+          {isGudang ? "Kategori Suku Cadang" : "Katalog & Tarif"}
         </h1>
         <p className="text-sm ui-muted">
-          Kelola katalog jasa servis, tarif standar, kategori, dan merek kendaraan.
+          {isGudang
+            ? "Kelola kategori suku cadang untuk pengelompokan persediaan gudang."
+            : isKasir
+              ? "Lihat daftar jasa servis, tarif standar, kategori, dan merek kendaraan."
+              : "Kelola katalog jasa servis, tarif standar, kategori, dan merek kendaraan."}
         </p>
       </div>
 
@@ -300,40 +332,28 @@ export default function MasterDataPage() {
       )}
 
       {/* Tabs */}
-      <div
-        role="tablist"
-        aria-label="Kategori katalog dan tarif"
-        className="flex flex-wrap gap-2 border-b ui-divider pb-3"
-      >
-        {[
-          { key: "jasa" as const, label: `Katalog Jasa (${jasaList.length})` },
-          {
-            key: "katJasa" as const,
-            label: `Kategori Jasa (${katJasaList.length})`,
-          },
-          {
-            key: "merek" as const,
-            label: `Merek Kendaraan (${merekList.length})`,
-          },
-          {
-            key: "katPart" as const,
-            label: `Kategori Suku Cadang (${katPartList.length})`,
-          },
-        ].map((t) => (
-          <button
-            key={t.key}
-            type="button"
-            role="tab"
-            aria-selected={tab === t.key}
-            onClick={() => setTab(t.key)}
-            className={`min-h-[42px] px-4 py-2 text-sm font-semibold transition-colors ${
-              tab === t.key ? "ui-chip-active" : "ui-btn-soft"
-            }`}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
+      {visibleTabs.length > 1 && (
+        <div
+          role="tablist"
+          aria-label="Kategori katalog dan tarif"
+          className="flex flex-wrap gap-2 border-b ui-divider pb-3"
+        >
+          {visibleTabs.map((t) => (
+            <button
+              key={t.key}
+              type="button"
+              role="tab"
+              aria-selected={tab === t.key}
+              onClick={() => setTab(t.key)}
+              className={`min-h-[42px] px-4 py-2 text-sm font-semibold transition-colors ${
+                tab === t.key ? "ui-chip-active" : "ui-btn-soft"
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+      )}
 
       {loading ? (
         <p className="text-sm ui-muted">Memuat katalog dan tarif...</p>

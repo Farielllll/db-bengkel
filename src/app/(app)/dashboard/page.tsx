@@ -703,7 +703,7 @@ function DashboardContent() {
               className="ui-btn-primary min-h-[44px] sm:min-h-[40px] inline-flex items-center gap-1.5 px-4 text-xs"
             >
               <ArrowLeftRight className="w-3.5 h-3.5" aria-hidden="true" />
-              Catat Restock / Opname
+              Catat Restok / Opname
             </Link>
             <button
               type="button"
@@ -754,7 +754,7 @@ function DashboardContent() {
               {wk.mutasiHariIni}
             </p>
             <p className="mt-1 text-xs ui-muted">
-              Restock, keluar servis, opname &amp; retur
+              Restok, keluar servis, opname &amp; retur
             </p>
           </div>
           <div className="ui-card p-5">
@@ -764,7 +764,7 @@ function DashboardContent() {
             <p className="mt-2 text-2xl font-bold font-tech">
               {wk.servisButuhPart}{" "}
               <span className="text-xs font-sans font-medium ui-muted">
-                WO Aktif
+                Servis Aktif
               </span>
             </p>
             <p className="mt-1 text-xs ui-muted">
@@ -778,7 +778,7 @@ function DashboardContent() {
             <div className="px-6 py-4 border-b ui-divider flex items-center justify-between">
               <h2 className="text-base font-bold flex items-center gap-2">
                 <Package className="w-4 h-4" style={{ color: "var(--accent)" }} aria-hidden="true" />
-                Prioritas Restock
+                Prioritas Restok
               </h2>
               <Link
                 href="/suku-cadang?lowStock=true"
@@ -816,7 +816,7 @@ function DashboardContent() {
                         className="ui-btn-soft min-h-[36px] inline-flex items-center gap-1 px-3 text-xs"
                       >
                         <PackagePlus className="w-3.5 h-3.5" aria-hidden="true" />
-                        Restock
+                        Restok
                       </Link>
                     </div>
                   </div>
@@ -1819,7 +1819,7 @@ function DashboardContent() {
                           className="ui-btn-soft px-3 min-h-[34px] inline-flex items-center gap-1.5 text-xs"
                         >
                           <PackagePlus className="w-3.5 h-3.5" aria-hidden="true" />
-                          Restock
+                          Restok
                         </Link>
                       </div>
                     </div>

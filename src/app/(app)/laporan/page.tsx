@@ -304,7 +304,7 @@ export default function LaporanPage() {
             </p>
           </div>
           <div className="ui-card p-4">
-            <p className="text-xs ui-muted">Total Qty Restock Masuk</p>
+            <p className="text-xs ui-muted">Total Qty Restok Masuk</p>
             <p className="text-xl font-extrabold font-tech ui-success-text mt-1">
               +{summary.totalMasuk || 0}
             </p>
@@ -343,7 +343,7 @@ export default function LaporanPage() {
             <table className="w-full text-sm">
               <thead className="ui-thead text-xs">
                 <tr>
-                  <th className="px-4 py-3 text-left">Invoice / Bayar</th>
+                  <th className="px-4 py-3 text-left">No. Nota / Bayar</th>
                   <th className="px-4 py-3 text-left">Tanggal</th>
                   <th className="px-4 py-3 text-left">
                     Pelanggan &amp; Kendaraan

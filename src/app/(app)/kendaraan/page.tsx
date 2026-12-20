@@ -32,7 +32,7 @@ interface Kendaraan {
   noRangka: string | null;
   noMesin: string | null;
   kilometerTerakhir: number;
-  pelanggan: { id: number; namaPelanggan: string; noHp: string };
+  pelanggan: { id: number; namaPelanggan: string; noHp?: string | null };
   merek: { id: number; namaMerek: string };
   _count: { transaksiServis: number };
 }
@@ -397,9 +397,11 @@ export default function KendaraanPage() {
                       <p className="font-semibold">
                         {item.pelanggan.namaPelanggan}
                       </p>
-                      <p className="text-xs font-tech ui-muted">
-                        {item.pelanggan.noHp}
-                      </p>
+                      {role !== "MEKANIK" && item.pelanggan.noHp && (
+                        <p className="text-xs font-tech ui-muted">
+                          {item.pelanggan.noHp}
+                        </p>
+                      )}
                     </td>
                     <td className="px-5 py-3.5 text-right font-tech">
                       <span className="inline-flex items-center gap-1">

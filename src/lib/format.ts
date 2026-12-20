@@ -73,7 +73,7 @@ export const TIPE_MUTASI_META: Record<
   { label: string; badgeClass: string; sign: string }
 > = {
   MASUK_RESTOCK: {
-    label: "Restock Masuk",
+    label: "Restok Masuk",
     badgeClass: "ui-tag st-DIBAYAR",
     sign: "+",
   },
@@ -83,7 +83,7 @@ export const TIPE_MUTASI_META: Record<
     sign: "-",
   },
   PENYESUAIAN_OPNAME: {
-    label: "Stock Opname",
+    label: "Stok Opname",
     badgeClass: "ui-tag st-DIKERJAKAN",
     sign: "±",
   },

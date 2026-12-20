@@ -43,7 +43,14 @@ export async function GET(request: NextRequest) {
       },
       orderBy: { updatedAt: "desc" },
       include: {
-        pelanggan: { select: { id: true, kodePelanggan: true, namaPelanggan: true, noHp: true } },
+        pelanggan: {
+          select: {
+            id: true,
+            kodePelanggan: true,
+            namaPelanggan: true,
+            ...(auth.user.role !== "MEKANIK" ? { noHp: true } : {}),
+          },
+        },
         merek: true,
         _count: { select: { transaksiServis: true } },
       },

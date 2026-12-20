@@ -192,7 +192,7 @@ function MutasiStokContent() {
             Mutasi Stok Gudang
           </h1>
           <p className="text-sm ui-muted max-w-xl mt-0.5">
-            Catat restock dari supplier, stock opname, retur barang, dan audit pemakaian otomatis dari transaksi servis.
+            Catat restok dari supplier, stok opname, retur barang, dan audit pemakaian otomatis dari transaksi servis.
           </p>
         </div>
         <button
@@ -210,9 +210,9 @@ function MutasiStokContent() {
         <div className="flex flex-wrap gap-2">
           {[
             { key: "", label: "Semua Mutasi" },
-            { key: "MASUK_RESTOCK", label: "Restock Masuk" },
+            { key: "MASUK_RESTOCK", label: "Restok Masuk" },
             { key: "KELUAR_SERVIS", label: "Keluar Servis (Otomatis)" },
-            { key: "PENYESUAIAN_OPNAME", label: "Stock Opname" },
+            { key: "PENYESUAIAN_OPNAME", label: "Stok Opname" },
             { key: "RETUR", label: "Retur Supplier" },
           ].map((f) => (
             <button
@@ -426,10 +426,10 @@ function MutasiStokContent() {
               className="w-full min-h-[44px] px-3.5 py-2 ui-input text-sm font-semibold"
             >
               <option value="MASUK_RESTOCK">
-                Restock Masuk dari Supplier (+)
+                Restok Masuk dari Supplier (+)
               </option>
               <option value="PENYESUAIAN_OPNAME">
-                Stock Opname (Set Stok Fisik Aktual)
+                Stok Opname (Set Stok Fisik Aktual)
               </option>
               <option value="RETUR">Retur Barang ke Supplier (-)</option>
             </select>

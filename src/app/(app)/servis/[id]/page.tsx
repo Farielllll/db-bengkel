@@ -732,11 +732,15 @@ export default function ServisDetailPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="ui-soft p-3.5 text-xs flex items-center justify-between gap-3">
                 <div className="space-y-0.5 min-w-0">
-                  <p className="ui-muted font-medium">Pelanggan &amp; Kontak</p>
+                  <p className="ui-muted font-medium">
+                    {isMekanik ? "Pemilik Kendaraan" : "Pelanggan & Kontak"}
+                  </p>
                   <p className="text-sm font-semibold truncate">
                     {data.pelanggan.namaPelanggan}
                   </p>
-                  <p className="font-tech ui-muted">{data.pelanggan.noHp}</p>
+                  {!isMekanik && (
+                    <p className="font-tech ui-muted">{data.pelanggan.noHp}</p>
+                  )}
                 </div>
                 <Link
                   href={`/kendaraan/${data.kendaraan.id}`}

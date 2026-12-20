@@ -122,6 +122,8 @@ function SukuCadangContent() {
   }, [initialLowStock]);
 
   const canManage = role === "ADMIN" || role === "GUDANG";
+  const isMekanik = role === "MEKANIK";
+  const tableColSpan = canManage ? 6 : isMekanik ? 3 : 4;
   const totalPages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
   const pagedItems = items.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
@@ -234,7 +236,9 @@ function SukuCadangContent() {
           <p className="text-sm ui-muted max-w-xl mt-0.5">
             {canManage
               ? "Katalog suku cadang bengkel, lokasi rak, harga beli dan jual, serta pemantauan stok minimum."
-              : "Cek ketersediaan stok, lokasi rak, dan harga jual suku cadang."}
+              : isMekanik
+                ? "Cek ketersediaan stok dan lokasi rak suku cadang."
+                : "Cek ketersediaan stok, lokasi rak, dan harga jual suku cadang."}
           </p>
         </div>
         {canManage && (
@@ -345,9 +349,11 @@ function SukuCadangContent() {
                     Harga Beli
                   </th>
                 )}
-                <th className="px-3 xl:px-5 py-3.5 text-right font-semibold whitespace-nowrap">
-                  Harga Jual
-                </th>
+                {!isMekanik && (
+                  <th className="px-3 xl:px-5 py-3.5 text-right font-semibold whitespace-nowrap">
+                    Harga Jual
+                  </th>
+                )}
                 <th className="px-3 xl:px-5 py-3.5 text-center font-semibold">Stok</th>
                 {canManage && (
                   <th className="px-3.5 xl:px-5 py-3.5 text-right font-semibold">Aksi</th>
@@ -358,7 +364,7 @@ function SukuCadangContent() {
               {loading ? (
                 <tr>
                   <td
-                    colSpan={canManage ? 6 : 4}
+                    colSpan={tableColSpan}
                     className="px-5 py-8 text-center ui-muted"
                   >
                     Memuat persediaan suku cadang...
@@ -367,7 +373,7 @@ function SukuCadangContent() {
               ) : pagedItems.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={canManage ? 6 : 4}
+                    colSpan={tableColSpan}
                     className="px-5 py-8 text-center ui-muted"
                   >
                     Tidak ada suku cadang yang sesuai dengan pencarian.
@@ -402,9 +408,11 @@ function SukuCadangContent() {
                           {formatRupiah(item.hargaBeli)}
                         </td>
                       )}
-                      <td className="px-3 xl:px-5 py-3.5 text-right font-tech text-xs xl:text-sm font-bold whitespace-nowrap">
-                        {formatRupiah(item.hargaJual)}
-                      </td>
+                      {!isMekanik && (
+                        <td className="px-3 xl:px-5 py-3.5 text-right font-tech text-xs xl:text-sm font-bold whitespace-nowrap">
+                          {formatRupiah(item.hargaJual)}
+                        </td>
+                      )}
                       <td className="px-3 xl:px-5 py-3.5 text-center whitespace-nowrap">
                         <span
                           className={`inline-flex items-center gap-1 ui-tag font-tech ${
