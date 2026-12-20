@@ -15,7 +15,7 @@ const pelangganSchema = z.object({
 });
 
 export async function GET(request: NextRequest) {
-  const auth = await requireApiAuth(["ADMIN", "KASIR", "MEKANIK"]);
+  const auth = await requireApiAuth(["ADMIN", "KASIR"]);
   if (auth.errorResponse) return auth.errorResponse;
 
   try {

@@ -16,7 +16,7 @@ export async function GET(
   _request: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
-  const auth = await requireApiAuth(["ADMIN", "KASIR", "MEKANIK"]);
+  const auth = await requireApiAuth(["ADMIN", "KASIR"]);
   if (auth.errorResponse) return auth.errorResponse;
 
   const { id: rawId } = await context.params;

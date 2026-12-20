@@ -90,20 +90,23 @@ export default function KendaraanPage() {
       if (search) params.set("q", search);
       if (jenis !== "ALL") params.set("jenis", jenis);
 
-      const [meRes, kRes, pRes, mRes] = await Promise.all([
-        fetch("/api/auth/me"),
+      const meRes = await fetch("/api/auth/me");
+      const meJson = await meRes.json();
+      const userRole = meJson.user?.role || "";
+      const canManageUsers = userRole === "ADMIN" || userRole === "KASIR";
+
+      const [kRes, pRes, mRes] = await Promise.all([
         fetch(`/api/kendaraan?${params.toString()}`),
-        fetch("/api/pelanggan"),
+        canManageUsers ? fetch("/api/pelanggan") : Promise.resolve(null),
         fetch("/api/merek-kendaraan"),
       ]);
-      const [meJson, kJson, pJson, mJson] = await Promise.all([
-        meRes.json(),
+      const [kJson, pJson, mJson] = await Promise.all([
         kRes.json(),
-        pRes.json(),
+        pRes && pRes.ok ? pRes.json() : Promise.resolve({ data: [] }),
         mRes.json(),
       ]);
       if (!kRes.ok) throw new Error(kJson.error || "Gagal memuat data kendaraan");
-      setRole(meJson.user?.role || "");
+      setRole(userRole);
       setItems(kJson.data || []);
       setPelangganList(pJson.data || []);
       setMerekList(mJson.data || []);

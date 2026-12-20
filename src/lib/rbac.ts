@@ -27,7 +27,7 @@ export const NAV_ITEMS: NavItem[] = [
     label: "Pelanggan",
     href: "/pelanggan",
     icon: "Users",
-    roles: ["ADMIN", "KASIR", "MEKANIK"],
+    roles: ["ADMIN", "KASIR"],
     group: "Operasional",
   },
   {
@@ -87,7 +87,7 @@ export const ROUTE_PERMISSIONS: Array<{ prefix: string; roles: RoleName[] }> = [
   { prefix: "/supplier", roles: ["ADMIN", "GUDANG"] },
   { prefix: "/laporan", roles: ["ADMIN", "KASIR", "GUDANG"] },
   { prefix: "/master", roles: ["ADMIN", "KASIR", "GUDANG"] },
-  { prefix: "/pelanggan", roles: ["ADMIN", "KASIR", "MEKANIK"] },
+  { prefix: "/pelanggan", roles: ["ADMIN", "KASIR"] },
   { prefix: "/kendaraan", roles: ["ADMIN", "KASIR", "MEKANIK"] },
   { prefix: "/suku-cadang", roles: ["ADMIN", "KASIR", "MEKANIK", "GUDANG"] },
   { prefix: "/servis/baru", roles: ["ADMIN", "KASIR"] },
