@@ -1,0 +1,401 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ============================================================================
+// ENUMS
+// ============================================================================
+
+enum RoleName {
+  ADMIN
+  KASIR
+  MEKANIK
+  GUDANG
+}
+
+enum JenisKendaraan {
+  MOBIL
+  MOTOR
+}
+
+enum CakupanKendaraan {
+  MOBIL
+  MOTOR
+  KEDUANYA
+}
+
+enum StatusMekanik {
+  TERSEDIA
+  SIBUK
+  NONAKTIF
+}
+
+enum StatusServis {
+  ANTRIAN
+  DIPERIKSA
+  DIKERJAKAN
+  SELESAI
+  DIBAYAR
+  BATAL
+}
+
+enum MetodeBayar {
+  TUNAI
+  TRANSFER
+  QRIS
+  KARTU
+}
+
+enum TipeMutasiStok {
+  MASUK_RESTOCK
+  KELUAR_SERVIS
+  PENYESUAIAN_OPNAME
+  RETUR
+}
+
+// ============================================================================
+// DOMAIN 1: AKSES & SDM (3 TABEL)
+// ============================================================================
+
+/// Tabel 1: Master Role Pengguna (Admin, Kasir, Mekanik, Gudang)
+model Role {
+  id        Int      @id @default(autoincrement())
+  namaRole  RoleName @unique @map("nama_role")
+  deskripsi String?  @db.VarChar(255)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  users User[]
+
+  @@map("roles")
+}
+
+/// Tabel 2: Akun Staf Bengkel
+model User {
+  id           Int      @id @default(autoincrement())
+  roleId       Int      @map("role_id")
+  namaLengkap  String   @map("nama_lengkap") @db.VarChar(120)
+  email        String   @unique @db.VarChar(150)
+  passwordHash String   @map("password_hash") @db.VarChar(255)
+  noHp         String?  @map("no_hp") @db.VarChar(25)
+  aktif        Boolean  @default(true)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  role                  Role              @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  profilMekanik         Mekanik?
+  transaksiDibuat       TransaksiServis[] @relation("TransaksiDibuatOleh")
+  pembayaranDiterima    Pembayaran[]      @relation("PembayaranKasir")
+  mutasiStokDicatat     MutasiStok[]      @relation("MutasiDicatatOleh")
+
+  @@index([roleId])
+  @@map("users")
+}
+
+/// Tabel 3: Profil Mekanik Bengkel
+model Mekanik {
+  id           Int              @id @default(autoincrement())
+  userId       Int?             @unique @map("user_id")
+  kodeMekanik  String           @unique @map("kode_mekanik") @db.VarChar(30)
+  namaMekanik  String           @map("nama_mekanik") @db.VarChar(120)
+  spesialisasi CakupanKendaraan @default(KEDUANYA)
+  noHp         String?          @map("no_hp") @db.VarChar(25)
+  status       StatusMekanik    @default(TERSEDIA)
+  createdAt    DateTime         @default(now()) @map("created_at")
+  updatedAt    DateTime         @updatedAt @map("updated_at")
+
+  user            User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
+  transaksiServis TransaksiServis[]
+
+  @@map("mekanik")
+}
+
+// ============================================================================
+// DOMAIN 2: PELANGGAN & KENDARAAN (3 TABEL)
+// ============================================================================
+
+/// Tabel 4: Data Pelanggan
+model Pelanggan {
+  id            Int      @id @default(autoincrement())
+  kodePelanggan String   @unique @map("kode_pelanggan") @db.VarChar(30)
+  namaPelanggan String   @map("nama_pelanggan") @db.VarChar(120)
+  noHp          String   @map("no_hp") @db.VarChar(25)
+  email         String?  @db.VarChar(150)
+  alamat        String?  @db.Text
+  catatan       String?  @db.Text
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  kendaraan       Kendaraan[]
+  transaksiServis TransaksiServis[]
+
+  @@index([namaPelanggan])
+  @@index([noHp])
+  @@map("pelanggan")
+}
+
+/// Tabel 5: Master Merek Kendaraan (Mobil & Motor)
+model MerekKendaraan {
+  id        Int              @id @default(autoincrement())
+  namaMerek String           @unique @map("nama_merek") @db.VarChar(80)
+  jenis     CakupanKendaraan @default(KEDUANYA)
+  createdAt DateTime         @default(now()) @map("created_at")
+
+  kendaraan Kendaraan[]
+
+  @@map("merek_kendaraan")
+}
+
+/// Tabel 6: Data Kendaraan Milik Pelanggan
+model Kendaraan {
+  id                 Int            @id @default(autoincrement())
+  pelangganId        Int            @map("pelanggan_id")
+  merekId            Int            @map("merek_id")
+  platNomor          String         @unique @map("plat_nomor") @db.VarChar(20)
+  jenisKendaraan     JenisKendaraan @map("jenis_kendaraan")
+  modelTipe          String         @map("model_tipe") @db.VarChar(100)
+  tahun              Int?
+  warna              String?        @db.VarChar(40)
+  noRangka           String?        @map("no_rangka") @db.VarChar(60)
+  noMesin            String?        @map("no_mesin") @db.VarChar(60)
+  kilometerTerakhir  Int            @default(0) @map("kilometer_terakhir")
+  createdAt          DateTime       @default(now()) @map("created_at")
+  updatedAt          DateTime       @updatedAt @map("updated_at")
+
+  pelanggan       Pelanggan         @relation(fields: [pelangganId], references: [id], onDelete: Restrict)
+  merek           MerekKendaraan    @relation(fields: [merekId], references: [id], onDelete: Restrict)
+  transaksiServis TransaksiServis[]
+
+  @@index([pelangganId])
+  @@index([merekId])
+  @@map("kendaraan")
+}
+
+// ============================================================================
+// DOMAIN 3: JASA, TRANSAKSI SERVIS & PEMBAYARAN (6 TABEL)
+// ============================================================================
+
+/// Tabel 7: Kategori Jasa Servis
+model KategoriJasa {
+  id           Int      @id @default(autoincrement())
+  namaKategori String   @unique @map("nama_kategori") @db.VarChar(80)
+  deskripsi    String?  @db.VarChar(255)
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  jasaServis JasaServis[]
+
+  @@map("kategori_jasa")
+}
+
+/// Tabel 8: Master Katalog Jasa Servis
+model JasaServis {
+  id             Int              @id @default(autoincrement())
+  kategoriJasaId Int              @map("kategori_jasa_id")
+  kodeJasa       String           @unique @map("kode_jasa") @db.VarChar(30)
+  namaJasa       String           @map("nama_jasa") @db.VarChar(150)
+  jenisKendaraan CakupanKendaraan @default(KEDUANYA) @map("jenis_kendaraan")
+  hargaJasa      Decimal          @map("harga_jasa") @db.Decimal(14, 2)
+  estimasiMenit  Int              @default(30) @map("estimasi_menit")
+  aktif          Boolean          @default(true)
+  createdAt      DateTime         @default(now()) @map("created_at")
+  updatedAt      DateTime         @updatedAt @map("updated_at")
+
+  kategoriJasa     KategoriJasa       @relation(fields: [kategoriJasaId], references: [id], onDelete: Restrict)
+  detailServisJasa DetailServisJasa[]
+
+  @@index([kategoriJasaId])
+  @@map("jasa_servis")
+}
+
+/// Tabel 9: Header Work Order / Transaksi Servis
+model TransaksiServis {
+  id                  Int          @id @default(autoincrement())
+  noInvoice           String       @unique @map("no_invoice") @db.VarChar(40)
+  pelangganId         Int          @map("pelanggan_id")
+  kendaraanId         Int          @map("kendaraan_id")
+  mekanikId           Int?         @map("mekanik_id")
+  dibuatOlehId        Int          @map("dibuat_oleh_id")
+  tanggalMasuk        DateTime     @default(now()) @map("tanggal_masuk")
+  tanggalSelesai      DateTime?    @map("tanggal_selesai")
+  kilometerSaatServis Int          @default(0) @map("kilometer_saat_servis")
+  keluhan             String       @db.Text
+  catatanMekanik      String?      @map("catatan_mekanik") @db.Text
+  status              StatusServis @default(ANTRIAN)
+  stokTerpotong       Boolean      @default(false) @map("stok_terpotong")
+  subtotalJasa        Decimal      @default(0) @map("subtotal_jasa") @db.Decimal(14, 2)
+  subtotalSukuCadang  Decimal      @default(0) @map("subtotal_sukucadang") @db.Decimal(14, 2)
+  diskon              Decimal      @default(0) @db.Decimal(14, 2)
+  pajak               Decimal      @default(0) @db.Decimal(14, 2)
+  totalBiaya          Decimal      @default(0) @map("total_biaya") @db.Decimal(14, 2)
+  createdAt           DateTime     @default(now()) @map("created_at")
+  updatedAt           DateTime     @updatedAt @map("updated_at")
+
+  pelanggan        Pelanggan                @relation(fields: [pelangganId], references: [id], onDelete: Restrict)
+  kendaraan        Kendaraan                @relation(fields: [kendaraanId], references: [id], onDelete: Restrict)
+  mekanik          Mekanik?                 @relation(fields: [mekanikId], references: [id], onDelete: SetNull)
+  dibuatOleh       User                     @relation("TransaksiDibuatOleh", fields: [dibuatOlehId], references: [id], onDelete: Restrict)
+  detailJasa       DetailServisJasa[]
+  detailSukuCadang DetailServisSukuCadang[]
+  pembayaran       Pembayaran?
+  mutasiStok       MutasiStok[]
+
+  @@index([pelangganId])
+  @@index([kendaraanId])
+  @@index([mekanikId])
+  @@index([status])
+  @@index([tanggalMasuk])
+  @@map("transaksi_servis")
+}
+
+/// Tabel 10: Detail Item Jasa pada Transaksi Servis
+model DetailServisJasa {
+  id                Int     @id @default(autoincrement())
+  transaksiServisId Int     @map("transaksi_servis_id")
+  jasaServisId      Int     @map("jasa_servis_id")
+  qty               Int     @default(1)
+  hargaSatuan       Decimal @map("harga_satuan") @db.Decimal(14, 2)
+  subtotal          Decimal @db.Decimal(14, 2)
+  catatan           String? @db.VarChar(255)
+
+  transaksiServis TransaksiServis @relation(fields: [transaksiServisId], references: [id], onDelete: Cascade)
+  jasaServis      JasaServis      @relation(fields: [jasaServisId], references: [id], onDelete: Restrict)
+
+  @@index([transaksiServisId])
+  @@index([jasaServisId])
+  @@map("detail_servis_jasa")
+}
+
+/// Tabel 11: Detail Pemakaian Suku Cadang pada Transaksi Servis
+model DetailServisSukuCadang {
+  id                Int     @id @default(autoincrement())
+  transaksiServisId Int     @map("transaksi_servis_id")
+  sukuCadangId      Int     @map("suku_cadang_id")
+  qty               Int     @default(1)
+  hargaSatuan       Decimal @map("harga_satuan") @db.Decimal(14, 2)
+  subtotal          Decimal @db.Decimal(14, 2)
+
+  transaksiServis TransaksiServis @relation(fields: [transaksiServisId], references: [id], onDelete: Cascade)
+  sukuCadang      SukuCadang      @relation(fields: [sukuCadangId], references: [id], onDelete: Restrict)
+
+  @@index([transaksiServisId])
+  @@index([sukuCadangId])
+  @@map("detail_servis_sukucadang")
+}
+
+/// Tabel 12: Transaksi Pembayaran Lunas
+model Pembayaran {
+  id                Int         @id @default(autoincrement())
+  transaksiServisId Int         @unique @map("transaksi_servis_id")
+  kasirId           Int         @map("kasir_id")
+  noPembayaran      String      @unique @map("no_pembayaran") @db.VarChar(40)
+  tanggalBayar      DateTime    @default(now()) @map("tanggal_bayar")
+  metodeBayar       MetodeBayar @map("metode_bayar")
+  totalTagihan      Decimal     @map("total_tagihan") @db.Decimal(14, 2)
+  jumlahBayar       Decimal     @map("jumlah_bayar") @db.Decimal(14, 2)
+  kembalian         Decimal     @default(0) @db.Decimal(14, 2)
+  noReferensi       String?     @map("no_referensi") @db.VarChar(100)
+  catatan           String?     @db.VarChar(255)
+  createdAt         DateTime    @default(now()) @map("created_at")
+
+  transaksiServis TransaksiServis @relation(fields: [transaksiServisId], references: [id], onDelete: Restrict)
+  kasir           User            @relation("PembayaranKasir", fields: [kasirId], references: [id], onDelete: Restrict)
+
+  @@index([tanggalBayar])
+  @@index([kasirId])
+  @@map("pembayaran")
+}
+
+// ============================================================================
+// DOMAIN 4: PERSEDIAAN SUKU CADANG & MUTASI STOK (4 TABEL)
+// ============================================================================
+
+/// Tabel 13: Kategori Suku Cadang
+model KategoriSukuCadang {
+  id           Int      @id @default(autoincrement())
+  namaKategori String   @unique @map("nama_kategori") @db.VarChar(80)
+  deskripsi    String?  @db.VarChar(255)
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  sukuCadang SukuCadang[]
+
+  @@map("kategori_sukucadang")
+}
+
+/// Tabel 14: Master Supplier Suku Cadang
+model Supplier {
+  id           Int      @id @default(autoincrement())
+  kodeSupplier String   @unique @map("kode_supplier") @db.VarChar(30)
+  namaSupplier String   @map("nama_supplier") @db.VarChar(150)
+  kontakPerson String?  @map("kontak_person") @db.VarChar(100)
+  noHp         String   @map("no_hp") @db.VarChar(25)
+  email        String?  @db.VarChar(150)
+  alamat       String?  @db.Text
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  sukuCadang SukuCadang[]
+  mutasiStok MutasiStok[]
+
+  @@map("supplier")
+}
+
+/// Tabel 15: Master Persediaan Suku Cadang
+model SukuCadang {
+  id             Int      @id @default(autoincrement())
+  kategoriId     Int      @map("kategori_id")
+  supplierId     Int?     @map("supplier_id")
+  kodeSku        String   @unique @map("kode_sku") @db.VarChar(40)
+  namaSukuCadang String   @map("nama_sukucadang") @db.VarChar(160)
+  satuan         String   @default("PCS") @db.VarChar(25)
+  hargaBeli      Decimal  @map("harga_beli") @db.Decimal(14, 2)
+  hargaJual      Decimal  @map("harga_jual") @db.Decimal(14, 2)
+  stokSaatIni    Int      @default(0) @map("stok_saat_ini")
+  stokMinimum    Int      @default(5) @map("stok_minimum")
+  lokasiRak      String?  @map("lokasi_rak") @db.VarChar(40)
+  aktif          Boolean  @default(true)
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  kategori         KategoriSukuCadang       @relation(fields: [kategoriId], references: [id], onDelete: Restrict)
+  supplier         Supplier?                @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  detailServis     DetailServisSukuCadang[]
+  mutasiStok       MutasiStok[]
+
+  @@index([kategoriId])
+  @@index([supplierId])
+  @@index([namaSukuCadang])
+  @@map("suku_cadang")
+}
+
+/// Tabel 16: Kartu Mutasi Stok (Masuk Restock, Keluar Servis, Opname, Retur)
+model MutasiStok {
+  id                Int            @id @default(autoincrement())
+  sukuCadangId      Int            @map("suku_cadang_id")
+  supplierId        Int?           @map("supplier_id")
+  transaksiServisId Int?           @map("transaksi_servis_id")
+  dicatatOlehId     Int            @map("dicatat_oleh_id")
+  tipeMutasi        TipeMutasiStok @map("tipe_mutasi")
+  qty               Int
+  stokSebelum       Int            @map("stok_sebelum")
+  stokSesudah       Int            @map("stok_sesudah")
+  hargaSatuan       Decimal?       @map("harga_satuan") @db.Decimal(14, 2)
+  noReferensi       String?        @map("no_referensi") @db.VarChar(100)
+  catatan           String?        @db.Text
+  createdAt         DateTime       @default(now()) @map("created_at")
+
+  sukuCadang      SukuCadang       @relation(fields: [sukuCadangId], references: [id], onDelete: Restrict)
+  supplier        Supplier?        @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  transaksiServis TransaksiServis? @relation(fields: [transaksiServisId], references: [id], onDelete: SetNull)
+  dicatatOleh     User             @relation("MutasiDicatatOleh", fields: [dicatatOlehId], references: [id], onDelete: Restrict)
+
+  @@index([sukuCadangId])
+  @@index([transaksiServisId])
+  @@index([tipeMutasi])
+  @@index([createdAt])
+  @@map("mutasi_stok")
+}
