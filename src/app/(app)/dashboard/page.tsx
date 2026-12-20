@@ -440,7 +440,7 @@ function DashboardContent() {
             <p className="text-xs font-semibold ui-muted">
               Selamat bekerja, {firstName}
             </p>
-            <h1 className="fluid-h1 font-bold mt-0.5">Papan Tugas Mekanik</h1>
+            <h1 className="fluid-h1 font-bold mt-0.5">Dashboard Mekanik</h1>
           </div>
           <button
             type="button"
@@ -488,7 +488,7 @@ function DashboardContent() {
             className={`ui-card p-5 ${mk.unassignedCount > 0 ? "st-DIPERIKSA" : ""}`}
           >
             <span className="text-xs font-semibold opacity-80">
-              Belum Bertuan
+              Menunggu Mekanik
             </span>
             <p className="mt-2 text-2xl font-bold font-tech">
               {mk.unassignedCount}{" "}
@@ -520,7 +520,7 @@ function DashboardContent() {
                 style={{ color: "var(--accent)" }}
                 aria-hidden="true"
               />
-              Tidak ada antrian aktif saat ini. Cek antrian belum bertuan di bawah.
+              Tidak ada antrian aktif saat ini. Cek daftar antrian menunggu mekanik di bawah.
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

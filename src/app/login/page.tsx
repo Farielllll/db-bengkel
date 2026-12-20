@@ -9,7 +9,7 @@ import { ThemeToggle } from "@/components/ThemeProvider";
 const DEMO_ACCOUNTS = [
   { role: "Administrator", email: "admin@bengkel.id", desc: "Kelola seluruh operasional" },
   { role: "Kasir / Advisor", email: "kasir@bengkel.id", desc: "Servis, bayar & nota" },
-  { role: "Mekanik", email: "mekanik@bengkel.id", desc: "Papan tugas & progres servis" },
+  { role: "Mekanik", email: "mekanik@bengkel.id", desc: "Daftar tugas & progres servis" },
   { role: "Staff Gudang", email: "gudang@bengkel.id", desc: "Suku cadang & mutasi stok" },
 ];
 
