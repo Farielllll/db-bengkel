@@ -230,7 +230,7 @@ export function VehicleStudioViewer({
   );
 
   const [activePreset, setActivePreset] = useState<CameraPresetId>("hero");
-  const [autoSpin, setAutoSpin] = useState(true);
+  const [autoSpin, setAutoSpin] = useState(false);
   const [showHotspots, setShowHotspots] = useState(true);
   const [selectedZone, setSelectedZone] = useState<ZoneId | null>(null);
   const [webglError, setWebglError] = useState(false);
@@ -276,7 +276,7 @@ export function VehicleStudioViewer({
   }
 
   function handleReset() {
-    setAutoSpin(true);
+    setAutoSpin(false);
     setSelectedZone(null);
     applyPreset("hero");
   }
@@ -343,6 +343,10 @@ export function VehicleStudioViewer({
     const onControlStart = () => {
       if (cameraGoalRef.current) {
         cameraGoalRef.current.lerping = false;
+      }
+      if (autoSpinRef.current) {
+        autoSpinRef.current = false;
+        setAutoSpin(false);
       }
       renderer.domElement.style.cursor = "grabbing";
     };

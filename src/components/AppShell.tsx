@@ -360,22 +360,44 @@ export function AppShell({ user, lowStockCount = 0, children }: AppShellProps) {
                       pathname === item.href ||
                       (item.href !== "/dashboard" &&
                         pathname.startsWith(item.href + "/"));
+                    const hasLowStockAlert =
+                      item.href === "/suku-cadang" &&
+                      canManageStock &&
+                      liveLowStock > 0;
                     return (
                       <Link
                         key={item.href}
                         href={item.href}
-                        title={item.label}
+                        title={
+                          hasLowStockAlert
+                            ? `${item.label} (${liveLowStock} stok menipis)`
+                            : item.label
+                        }
+                        aria-label={
+                          hasLowStockAlert
+                            ? `${item.label}, ${liveLowStock} stok menipis`
+                            : item.label
+                        }
                         aria-current={active ? "page" : undefined}
                         onClick={() => setSidebarOpen(false)}
-                        className={`ui-nav-btn min-h-[44px] flex items-center justify-between gap-2.5 px-3 py-2.5 text-sm ${
+                        className={`ui-nav-btn relative min-h-[44px] flex items-center justify-between gap-2.5 px-3 py-2.5 text-sm ${
                           active ? "is-active" : ""
                         } ${collapsed ? "lg:justify-center lg:px-0" : ""}`}
                       >
                         <span className="flex items-center gap-3 min-w-0">
-                          <Icon
-                            aria-hidden={true}
-                            className="w-[18px] h-[18px] shrink-0"
-                          />
+                          <span className="relative inline-flex shrink-0">
+                            <Icon
+                              aria-hidden={true}
+                              className="w-[18px] h-[18px] shrink-0"
+                            />
+                            {hasLowStockAlert && collapsed && (
+                              <span
+                                className="hidden lg:block absolute -top-1 -right-1 w-2 h-2 rounded-full"
+                                style={{ backgroundColor: "var(--danger-solid)" }}
+                                aria-hidden="true"
+                              />
+                            )}
+                          </span>
                           <span
                             className={`truncate ${
                               collapsed ? "lg:hidden" : ""
@@ -384,17 +406,15 @@ export function AppShell({ user, lowStockCount = 0, children }: AppShellProps) {
                             {item.label}
                           </span>
                         </span>
-                        {item.href === "/suku-cadang" &&
-                          canManageStock &&
-                          liveLowStock > 0 && (
-                            <span
-                              className={`ui-tag st-DANGER font-tech !py-0.5 !px-2 !text-[11px] ${
-                                collapsed ? "lg:hidden" : ""
-                              }`}
-                            >
-                              {liveLowStock}
-                            </span>
-                          )}
+                        {hasLowStockAlert && (
+                          <span
+                            className={`ui-tag st-DANGER font-tech !py-0.5 !px-2 !text-[11px] ${
+                              collapsed ? "lg:hidden" : ""
+                            }`}
+                          >
+                            {liveLowStock}
+                          </span>
+                        )}
                       </Link>
                     );
                   })}
@@ -433,6 +453,7 @@ export function AppShell({ user, lowStockCount = 0, children }: AppShellProps) {
             <button
               type="button"
               title="Ganti Password"
+              aria-label="Ganti Password"
               onClick={() => {
                 setPwError(null);
                 setPwForm({
@@ -442,7 +463,7 @@ export function AppShell({ user, lowStockCount = 0, children }: AppShellProps) {
                 });
                 setPwModalOpen(true);
               }}
-              className="ui-btn-soft min-h-[38px] flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-xs"
+              className="ui-btn-soft min-h-[44px] flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-xs"
             >
               <KeyRound className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span className={collapsed ? "lg:hidden" : ""}>Password</span>
@@ -450,9 +471,10 @@ export function AppShell({ user, lowStockCount = 0, children }: AppShellProps) {
             <button
               type="button"
               title="Keluar"
+              aria-label="Keluar dari akun"
               onClick={handleLogout}
               disabled={loggingOut}
-              className="ui-btn-soft min-h-[38px] flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-xs"
+              className="ui-btn-soft min-h-[44px] flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-xs"
               style={{ color: "var(--st-danger-fg)" }}
             >
               <LogOut className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />

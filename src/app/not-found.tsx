@@ -11,8 +11,8 @@ export default function NotFound() {
           <BrandMark size={48} />
         </div>
         <div className="space-y-1.5">
-          <p className="font-tech text-xs font-semibold uppercase tracking-widest ui-accent-text">
-            404 · Halaman Tidak Ditemukan
+          <p className="font-tech text-xs font-semibold ui-accent-text">
+            Error 404 · Halaman tidak ditemukan
           </p>
           <h1 className="text-xl font-bold tracking-tight">
             Halaman yang dicari tidak tersedia

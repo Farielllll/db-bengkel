@@ -306,11 +306,42 @@ function MutasiStokContent() {
                 </tr>
               ) : items.length === 0 ? (
                 <tr>
-                  <td
-                    colSpan={6}
-                    className="px-5 py-8 text-center ui-muted"
-                  >
-                    Belum ada riwayat mutasi stok untuk filter ini.
+                  <td colSpan={6} className="px-5 py-10 text-center">
+                    <div className="space-y-2.5 max-w-sm mx-auto">
+                      <p className="text-sm font-semibold">
+                        {tipeFilter || partFilter
+                          ? "Tidak ada mutasi stok untuk filter ini"
+                          : "Belum ada catatan mutasi stok"}
+                      </p>
+                      <p className="text-xs ui-muted">
+                        {tipeFilter || partFilter
+                          ? "Reset filter untuk melihat seluruh riwayat keluar-masuk gudang."
+                          : "Catat restok supplier atau stok opname pertama untuk mulai merekam pergerakan stok."}
+                      </p>
+                      <div className="pt-1 flex justify-center gap-2">
+                        {tipeFilter || partFilter ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setTipeFilter("");
+                              setPartFilter("");
+                              loadAll("", "");
+                            }}
+                            className="ui-btn-soft px-3.5 min-h-[38px] text-xs"
+                          >
+                            Reset Filter
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={openModal}
+                            className="ui-btn-primary px-4 min-h-[38px] text-xs"
+                          >
+                            + Catat Mutasi Stok
+                          </button>
+                        )}
+                      </div>
+                    </div>
                   </td>
                 </tr>
               ) : (

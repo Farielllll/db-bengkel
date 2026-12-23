@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState } from "react";
+import { flushSync } from "react-dom";
 import { Moon, Sun } from "lucide-react";
 
 export type BengkelTheme = "sage" | "dusk";
@@ -38,13 +39,58 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   function setTheme(next: BengkelTheme) {
-    setThemeState(next);
-    document.documentElement.setAttribute("data-theme", next);
-    try {
-      localStorage.setItem("bf-theme", next);
-    } catch {
-      // Ignore storage errors
+    const apply = () => {
+      document.documentElement.setAttribute("data-theme", next);
+      flushSync(() => setThemeState(next));
+      try {
+        localStorage.setItem("bf-theme", next);
+      } catch {
+        // Ignore storage errors
+      }
+    };
+
+    if (typeof window === "undefined") {
+      apply();
+      return;
     }
+
+    const prefersReduced = window.matchMedia?.(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    if (prefersReduced) {
+      apply();
+      return;
+    }
+
+    const doc = document as Document & {
+      startViewTransition?: (cb: () => void) => { finished: Promise<void> };
+    };
+
+    if (typeof doc.startViewTransition === "function") {
+      const root = document.documentElement;
+      root.classList.add("theme-vt");
+      try {
+        const transition = doc.startViewTransition(() => {
+          apply();
+        });
+        transition.finished.finally(() => {
+          root.classList.remove("theme-vt");
+        });
+      } catch {
+        root.classList.remove("theme-vt");
+        apply();
+      }
+      return;
+    }
+
+    // Fallback untuk browser tanpa View Transitions API
+    const root = document.documentElement;
+    root.classList.add("theme-fading");
+    apply();
+    window.setTimeout(() => {
+      root.classList.remove("theme-fading");
+    }, 300);
   }
 
   function toggleTheme() {

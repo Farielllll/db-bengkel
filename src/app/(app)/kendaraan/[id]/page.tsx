@@ -75,9 +75,26 @@ export default function KendaraanHistoryPage() {
 
   if (loading) {
     return (
-      <p className="text-sm ui-muted">
-        Memuat riwayat servis kendaraan...
-      </p>
+      <div
+        role="status"
+        aria-live="polite"
+        aria-label="Memuat riwayat servis kendaraan"
+        className="space-y-6"
+      >
+        <div className="flex items-center gap-3">
+          <div className="w-11 h-11 ui-soft animate-pulse" />
+          <div className="space-y-2">
+            <div className="h-6 w-56 ui-soft animate-pulse" />
+            <div className="h-3.5 w-72 ui-soft animate-pulse" />
+          </div>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="h-32 ui-card animate-pulse" />
+          <div className="h-32 ui-card animate-pulse" />
+          <div className="h-32 ui-card animate-pulse" />
+        </div>
+        <div className="h-64 ui-card animate-pulse" />
+      </div>
     );
   }
 

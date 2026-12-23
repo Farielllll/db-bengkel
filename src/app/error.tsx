@@ -22,8 +22,8 @@ export default function GlobalError({
           <AlertTriangle className="w-6 h-6" aria-hidden="true" />
         </div>
         <div className="space-y-1.5">
-          <p className="font-tech text-xs font-semibold uppercase tracking-widest ui-danger-text">
-            Terjadi Kendala
+          <p className="text-xs font-semibold ui-danger-text">
+            Terjadi kendala saat memuat halaman
           </p>
           <h1 className="text-xl font-bold tracking-tight">
             Halaman gagal dimuat

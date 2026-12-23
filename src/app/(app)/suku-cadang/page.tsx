@@ -372,11 +372,46 @@ function SukuCadangContent() {
                 </tr>
               ) : pagedItems.length === 0 ? (
                 <tr>
-                  <td
-                    colSpan={tableColSpan}
-                    className="px-5 py-8 text-center ui-muted"
-                  >
-                    Tidak ada suku cadang yang sesuai dengan pencarian.
+                  <td colSpan={tableColSpan} className="px-5 py-10 text-center">
+                    <div className="space-y-2.5 max-w-sm mx-auto">
+                      <p className="text-sm font-semibold">
+                        {lowStockOnly && !q
+                          ? "Semua stok suku cadang aman"
+                          : q || lowStockOnly
+                            ? "Tidak ada suku cadang yang cocok"
+                            : "Belum ada suku cadang terdaftar"}
+                      </p>
+                      <p className="text-xs ui-muted">
+                        {lowStockOnly && !q
+                          ? "Tidak ada SKU yang berada di bawah batas minimum saat ini."
+                          : q || lowStockOnly
+                            ? "Coba ubah kata kunci pencarian atau tampilkan semua suku cadang."
+                            : "Tambahkan SKU suku cadang pertama untuk mulai melacak stok dan lokasi rak."}
+                      </p>
+                      <div className="pt-1 flex justify-center gap-2">
+                        {q || lowStockOnly ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setQ("");
+                              setLowStockOnly(false);
+                              loadAll("", false);
+                            }}
+                            className="ui-btn-soft px-3.5 min-h-[38px] text-xs"
+                          >
+                            Tampilkan Semua
+                          </button>
+                        ) : canManage ? (
+                          <button
+                            type="button"
+                            onClick={openCreate}
+                            className="ui-btn-primary px-4 min-h-[38px] text-xs"
+                          >
+                            + Tambah Suku Cadang
+                          </button>
+                        ) : null}
+                      </div>
+                    </div>
                   </td>
                 </tr>
               ) : (

@@ -18,11 +18,13 @@ function LoginContent() {
   const searchParams = useSearchParams();
   const redirectParam = searchParams.get("redirect");
 
-  const [email, setEmail] = useState("admin@bengkel.id");
-  const [password, setPassword] = useState("bengkel123");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  const showDemoAccounts = process.env.NEXT_PUBLIC_DEMO_MODE !== "false";
 
   const bengkelName =
     process.env.NEXT_PUBLIC_BENGKEL_NAME || "Bengkel Faye";
@@ -198,42 +200,44 @@ function LoginContent() {
             </button>
           </form>
 
-          {/* Quick-fill Demo Accounts */}
-          <div className="mt-7 pt-6 border-t ui-divider">
-            <div className="flex items-center gap-1.5 text-xs font-semibold ui-muted mb-3">
-              <Shield
-                className="w-3.5 h-3.5"
-                style={{ color: "var(--accent)" }}
-                aria-hidden="true"
-              />
-              <span>Akses Cepat Akun Demo (Password: bengkel123)</span>
+          {/* Quick-fill Demo Accounts (dapat dimatikan dengan NEXT_PUBLIC_DEMO_MODE=false) */}
+          {showDemoAccounts && (
+            <div className="mt-7 pt-6 border-t ui-divider">
+              <div className="flex items-center gap-1.5 text-xs font-semibold ui-muted mb-3">
+                <Shield
+                  className="w-3.5 h-3.5"
+                  style={{ color: "var(--accent)" }}
+                  aria-hidden="true"
+                />
+                <span>Akses Cepat Akun Demo (Klik untuk mengisi otomatis)</span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {DEMO_ACCOUNTS.map((acc) => {
+                  const selected = email === acc.email;
+                  return (
+                    <button
+                      key={acc.email}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => {
+                        setEmail(acc.email);
+                        setPassword("bengkel123");
+                        setError(null);
+                      }}
+                      className={`pay-card min-h-[48px] text-left p-3 text-xs ${
+                        selected ? "is-picked" : ""
+                      }`}
+                    >
+                      <p className="font-bold">{acc.role}</p>
+                      <p className="text-[11px] ui-muted truncate mt-0.5">
+                        {acc.desc}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {DEMO_ACCOUNTS.map((acc) => {
-                const selected = email === acc.email;
-                return (
-                  <button
-                    key={acc.email}
-                    type="button"
-                    aria-pressed={selected}
-                    onClick={() => {
-                      setEmail(acc.email);
-                      setPassword("bengkel123");
-                      setError(null);
-                    }}
-                    className={`pay-card min-h-[48px] text-left p-3 text-xs ${
-                      selected ? "is-picked" : ""
-                    }`}
-                  >
-                    <p className="font-bold">{acc.role}</p>
-                    <p className="text-[11px] ui-muted truncate mt-0.5">
-                      {acc.desc}
-                    </p>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+          )}
         </div>
       </div>
     </main>

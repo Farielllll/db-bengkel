@@ -337,9 +337,42 @@ export default function PelangganPage() {
                 <tr>
                   <td
                     colSpan={canManage ? 6 : 5}
-                    className="px-5 py-8 text-center ui-muted"
+                    className="px-5 py-10 text-center"
                   >
-                    Belum ada data pelanggan yang cocok.
+                    <div className="space-y-2.5 max-w-sm mx-auto">
+                      <p className="text-sm font-semibold">
+                        {q
+                          ? "Tidak ada pelanggan yang cocok"
+                          : "Belum ada data pelanggan"}
+                      </p>
+                      <p className="text-xs ui-muted">
+                        {q
+                          ? `Tidak ditemukan hasil untuk "${q}". Periksa ejaan atau hapus pencarian.`
+                          : "Mulai dengan menambahkan pelanggan pertama agar riwayat kendaraannya dapat dicatat."}
+                      </p>
+                      <div className="pt-1 flex justify-center gap-2">
+                        {q ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setQ("");
+                              loadData("");
+                            }}
+                            className="ui-btn-soft px-3.5 min-h-[38px] text-xs"
+                          >
+                            Reset Pencarian
+                          </button>
+                        ) : canManage ? (
+                          <button
+                            type="button"
+                            onClick={openCreate}
+                            className="ui-btn-primary px-4 min-h-[38px] text-xs"
+                          >
+                            + Tambah Pelanggan
+                          </button>
+                        ) : null}
+                      </div>
+                    </div>
                   </td>
                 </tr>
               ) : (

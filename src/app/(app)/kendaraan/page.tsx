@@ -360,9 +360,43 @@ export default function KendaraanPage() {
                 <tr>
                   <td
                     colSpan={canManage ? 6 : 5}
-                    className="px-5 py-8 text-center ui-muted"
+                    className="px-5 py-10 text-center"
                   >
-                    Belum ada data kendaraan ditemukan.
+                    <div className="space-y-2.5 max-w-sm mx-auto">
+                      <p className="text-sm font-semibold">
+                        {q || jenisFilter !== "ALL"
+                          ? "Tidak ada kendaraan yang cocok"
+                          : "Belum ada kendaraan terdaftar"}
+                      </p>
+                      <p className="text-xs ui-muted">
+                        {q || jenisFilter !== "ALL"
+                          ? "Coba ubah kata kunci pencarian atau reset filter jenis kendaraan."
+                          : "Tambahkan data kendaraan pelanggan agar riwayat servis dan kilometer tercatat rapi."}
+                      </p>
+                      <div className="pt-1 flex justify-center gap-2">
+                        {(q || jenisFilter !== "ALL") ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setQ("");
+                              setJenisFilter("ALL");
+                              loadAll("", "ALL");
+                            }}
+                            className="ui-btn-soft px-3.5 min-h-[38px] text-xs"
+                          >
+                            Reset Filter
+                          </button>
+                        ) : canManage ? (
+                          <button
+                            type="button"
+                            onClick={openCreate}
+                            className="ui-btn-primary px-4 min-h-[38px] text-xs"
+                          >
+                            + Tambah Kendaraan
+                          </button>
+                        ) : null}
+                      </div>
+                    </div>
                   </td>
                 </tr>
               ) : (

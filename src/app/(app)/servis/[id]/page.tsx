@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useParams } from "next/navigation";
 import {
   ArrowLeft,
@@ -38,10 +39,44 @@ import {
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { SearchableSelect } from "@/components/SearchableSelect";
 import { useToast } from "@/components/ToastProvider";
-import {
-  VehicleStudioViewer,
-  type StudioServiceItem,
-} from "@/components/VehicleStudioViewer";
+import type { StudioServiceItem } from "@/components/VehicleStudioViewer";
+
+const VehicleStudioViewer = dynamic(
+  () =>
+    import("@/components/VehicleStudioViewer").then(
+      (mod) => mod.VehicleStudioViewer
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        role="status"
+        aria-label="Memuat pratinjau 3D kendaraan"
+        className="rounded-2xl border overflow-hidden min-h-[346px] sm:min-h-[386px] flex flex-col justify-between ui-soft"
+        style={{ borderColor: "var(--border-soft)" }}
+      >
+        <div
+          className="h-11 px-3.5 border-b flex items-center justify-between"
+          style={{ borderColor: "var(--border-soft)" }}
+        >
+          <div className="h-3.5 w-44 rounded bg-black/10 dark:bg-white/10" />
+          <div className="h-6 w-28 rounded bg-black/10 dark:bg-white/10" />
+        </div>
+        <div className="flex-1 flex items-center justify-center text-xs ui-muted">
+          Memuat studio 3D kendaraan...
+        </div>
+        <div
+          className="h-10 px-3.5 border-t flex items-center gap-1.5"
+          style={{ borderColor: "var(--border-soft)" }}
+        >
+          <div className="h-6 w-16 rounded-lg bg-black/10 dark:bg-white/10" />
+          <div className="h-6 w-16 rounded-lg bg-black/10 dark:bg-white/10" />
+          <div className="h-6 w-16 rounded-lg bg-black/10 dark:bg-white/10" />
+        </div>
+      </div>
+    ),
+  }
+);
 
 interface ServisDetail {
   id: number;

@@ -480,8 +480,40 @@ function ServisListContent() {
             {loading ? (
               <div className="h-36 ui-card animate-pulse" />
             ) : pagedItems.length === 0 ? (
-              <div className="ui-card p-8 text-center text-sm ui-muted">
-                Tidak ada transaksi servis yang cocok dengan filter saat ini.
+              <div className="ui-card p-8 text-center space-y-2.5">
+                <p className="text-sm font-semibold">
+                  {statusFilter !== "ALL" || q || mineOnly
+                    ? "Tidak ada servis yang cocok dengan filter"
+                    : "Belum ada transaksi servis"}
+                </p>
+                <p className="text-xs ui-muted">
+                  {statusFilter !== "ALL" || q || mineOnly
+                    ? "Ubah kata kunci pencarian atau reset filter untuk melihat semua antrian."
+                    : "Buat pencatatan servis baru untuk memulai antrian bengkel."}
+                </p>
+                <div className="pt-1 flex justify-center gap-2">
+                  {statusFilter !== "ALL" || q || mineOnly ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setStatusFilter("ALL");
+                        setQ("");
+                        setMineOnly(false);
+                        loadData("ALL", "", false);
+                      }}
+                      className="ui-btn-soft px-3.5 min-h-[38px] text-xs"
+                    >
+                      Reset Filter
+                    </button>
+                  ) : (role === "ADMIN" || role === "KASIR") ? (
+                    <Link
+                      href="/servis/baru"
+                      className="ui-btn-primary px-4 min-h-[38px] inline-flex items-center text-xs"
+                    >
+                      + Servis Baru
+                    </Link>
+                  ) : null}
+                </div>
               </div>
             ) : (
               pagedItems.map((item) => {
@@ -589,11 +621,42 @@ function ServisListContent() {
                     </tr>
                   ) : pagedItems.length === 0 ? (
                     <tr>
-                      <td
-                        colSpan={6}
-                        className="px-5 py-10 text-center ui-muted"
-                      >
-                        Tidak ada transaksi servis yang cocok dengan filter saat ini.
+                      <td colSpan={6} className="px-5 py-10 text-center">
+                        <div className="space-y-2.5 max-w-sm mx-auto">
+                          <p className="text-sm font-semibold">
+                            {statusFilter !== "ALL" || q || mineOnly
+                              ? "Tidak ada servis yang cocok dengan filter"
+                              : "Belum ada transaksi servis"}
+                          </p>
+                          <p className="text-xs ui-muted">
+                            {statusFilter !== "ALL" || q || mineOnly
+                              ? "Ubah kata kunci pencarian atau reset filter untuk melihat semua antrian."
+                              : "Buat pencatatan servis baru untuk memulai antrian bengkel."}
+                          </p>
+                          <div className="pt-1 flex justify-center gap-2">
+                            {statusFilter !== "ALL" || q || mineOnly ? (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setStatusFilter("ALL");
+                                  setQ("");
+                                  setMineOnly(false);
+                                  loadData("ALL", "", false);
+                                }}
+                                className="ui-btn-soft px-3.5 min-h-[38px] text-xs"
+                              >
+                                Reset Filter
+                              </button>
+                            ) : (role === "ADMIN" || role === "KASIR") ? (
+                              <Link
+                                href="/servis/baru"
+                                className="ui-btn-primary px-4 min-h-[38px] inline-flex items-center text-xs"
+                              >
+                                + Servis Baru
+                              </Link>
+                            ) : null}
+                          </div>
+                        </div>
                       </td>
                     </tr>
                   ) : (

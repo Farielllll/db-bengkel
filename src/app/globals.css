@@ -76,7 +76,7 @@
   --row-hover: #FAF8F5;
   --scrim: rgba(17, 17, 20, 0.5);
   --shadow-float: 0 14px 34px -14px rgba(23, 23, 26, 0.14), 0 2px 6px rgba(23, 23, 26, 0.04);
-  --shadow-card: 0 4px 16px -12px rgba(23, 23, 26, 0.08);
+  --shadow-card: none;
   --shadow-card-hover: 0 12px 26px -14px rgba(23, 23, 26, 0.16), 0 2px 6px rgba(23, 23, 26, 0.05);
 
   --r-card: 18px;
@@ -152,7 +152,7 @@
   --row-hover: rgba(255, 255, 255, 0.032);
   --scrim: rgba(0, 0, 0, 0.72);
   --shadow-float: 0 20px 44px -18px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  --shadow-card: 0 12px 28px -18px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.05);
   --shadow-card-hover: 0 16px 34px -16px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(224, 122, 58, 0.22);
 }
 
@@ -595,6 +595,30 @@ select.ui-input {
 
 .hero-bar-group rect {
   transition: opacity 180ms var(--ease-fluid), fill 180ms ease;
+}
+
+/* Smooth Cross-Fade Theme Switch (View Transitions API + CSS fallback) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 280ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.theme-vt *,
+html.theme-vt *::before,
+html.theme-vt *::after {
+  transition: none !important;
+}
+
+html.theme-fading,
+html.theme-fading *,
+html.theme-fading *::before,
+html.theme-fading *::after {
+  transition:
+    background-color 260ms ease,
+    color 260ms ease,
+    border-color 260ms ease,
+    box-shadow 260ms ease !important;
 }
 
 /* Hormati preferensi pengurangan gerak pengguna */

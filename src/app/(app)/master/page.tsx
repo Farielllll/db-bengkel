@@ -356,7 +356,15 @@ export default function MasterDataPage() {
       )}
 
       {loading ? (
-        <p className="text-sm ui-muted">Memuat katalog dan tarif...</p>
+        <div
+          role="status"
+          aria-live="polite"
+          aria-label="Memuat katalog dan tarif"
+          className="space-y-4"
+        >
+          <div className="h-24 ui-card animate-pulse" />
+          <div className="h-64 ui-card animate-pulse" />
+        </div>
       ) : (
         <>
           {/* Tab 1: Jasa Servis */}
