@@ -9,6 +9,8 @@ import {
   Mail,
   AlertCircle,
   MessageCircle,
+  Search,
+  X,
 } from "lucide-react";
 import { Modal } from "@/components/Modal";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
@@ -31,6 +33,7 @@ export default function SupplierPage() {
   const bengkelName =
     process.env.NEXT_PUBLIC_BENGKEL_NAME || "Bengkel Faye";
   const [items, setItems] = useState<Supplier[]>([]);
+  const [q, setQ] = useState("");
   const [loading, setLoading] = useState(true);
   const [listError, setListError] = useState<string | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
@@ -142,6 +145,13 @@ export default function SupplierPage() {
     }
   }
 
+  const filteredItems = items.filter((item) => {
+    const query = q.trim().toLowerCase();
+    if (!query) return true;
+    const hay = `${item.namaSupplier} ${item.kodeSupplier} ${item.kontakPerson || ""} ${item.noHp} ${item.alamat || ""}`.toLowerCase();
+    return hay.includes(query);
+  });
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -150,7 +160,7 @@ export default function SupplierPage() {
             Data Supplier
           </h1>
           <p className="text-sm ui-muted">
-            Master pemasok suku cadang dan pelumas untuk kebutuhan restock gudang.
+            Master pemasok suku cadang dan pelumas untuk kebutuhan restok gudang.
           </p>
         </div>
         <button
@@ -161,6 +171,37 @@ export default function SupplierPage() {
           <Plus className="w-4 h-4" aria-hidden="true" />
           Tambah Supplier
         </button>
+      </div>
+
+      {/* Quick Search */}
+      <div className="ui-card p-4 flex flex-wrap items-center gap-2">
+        <div className="relative flex-1 min-w-[240px] max-w-md">
+          <label htmlFor="search-supplier" className="sr-only">
+            Cari supplier
+          </label>
+          <Search
+            className="w-4 h-4 ui-muted absolute left-3.5 top-1/2 -translate-y-1/2"
+            aria-hidden="true"
+          />
+          <input
+            id="search-supplier"
+            type="text"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Cari nama supplier, kode, PIC, atau nomor HP..."
+            className="w-full min-h-[44px] pl-10 pr-10 py-2 ui-input text-sm"
+          />
+          {q && (
+            <button
+              type="button"
+              onClick={() => setQ("")}
+              aria-label="Hapus pencarian"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg ui-muted hover:opacity-80"
+            >
+              <X className="w-4 h-4" aria-hidden="true" />
+            </button>
+          )}
+        </div>
       </div>
 
       {listError && (
@@ -199,24 +240,50 @@ export default function SupplierPage() {
             <tbody className="divide-y ui-divider">
               {loading ? (
                 <tr>
-                  <td
-                    colSpan={5}
-                    className="px-5 py-8 text-center ui-muted"
-                  >
-                    Memuat data supplier...
+                  <td colSpan={5} className="p-5 space-y-2.5">
+                    <div className="h-10 ui-soft animate-pulse" />
+                    <div className="h-10 ui-soft animate-pulse" />
+                    <div className="h-10 ui-soft animate-pulse" />
                   </td>
                 </tr>
-              ) : items.length === 0 ? (
+              ) : filteredItems.length === 0 ? (
                 <tr>
-                  <td
-                    colSpan={5}
-                    className="px-5 py-8 text-center ui-muted"
-                  >
-                    Belum ada supplier terdaftar. Klik Tambah Supplier untuk menambahkan pemasok baru.
+                  <td colSpan={5} className="px-5 py-10 text-center">
+                    <div className="space-y-2.5 max-w-sm mx-auto">
+                      <p className="text-sm font-semibold">
+                        {q
+                          ? "Tidak ada supplier yang cocok"
+                          : "Belum ada supplier terdaftar"}
+                      </p>
+                      <p className="text-xs ui-muted">
+                        {q
+                          ? `Tidak ditemukan supplier untuk "${q}". Periksa ejaan atau hapus pencarian.`
+                          : "Tambahkan pemasok suku cadang pertama untuk memudahkan pencatatan restok."}
+                      </p>
+                      <div className="pt-1 flex justify-center gap-2">
+                        {q ? (
+                          <button
+                            type="button"
+                            onClick={() => setQ("")}
+                            className="ui-btn-soft px-3.5 min-h-[38px] text-xs"
+                          >
+                            Reset Pencarian
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={openCreate}
+                            className="ui-btn-primary px-4 min-h-[38px] text-xs"
+                          >
+                            + Tambah Supplier
+                          </button>
+                        )}
+                      </div>
+                    </div>
                   </td>
                 </tr>
               ) : (
-                items.map((item) => {
+                filteredItems.map((item) => {
                   const waUrl = buildWhatsAppUrl(
                     item.noHp,
                     `Halo ${item.kontakPerson || item.namaSupplier}, kami dari ${bengkelName} ingin menanyakan stok suku cadang.`

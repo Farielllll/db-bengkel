@@ -8,6 +8,8 @@ import {
   ShieldCheck,
   Wrench,
   AlertCircle,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 import type { RoleName } from "@prisma/client";
 import { ROLE_LABELS } from "@/lib/rbac";
@@ -53,6 +55,8 @@ export default function PenggunaPage() {
   const [currentUserId, setCurrentUserId] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [showNewPass, setShowNewPass] = useState(false);
+  const [showEditPass, setShowEditPass] = useState(false);
 
   const [newUser, setNewUser] = useState({
     roleId: "",
@@ -338,9 +342,16 @@ export default function PenggunaPage() {
       )}
 
       {loading ? (
-        <p className="text-sm ui-muted">
-          Memuat data pengguna dan mekanik...
-        </p>
+        <div
+          role="status"
+          aria-live="polite"
+          aria-label="Memuat data pengguna dan mekanik"
+          className="space-y-6"
+        >
+          <div className="h-24 ui-card animate-pulse" />
+          <div className="h-56 ui-card animate-pulse" />
+          <div className="h-56 ui-card animate-pulse" />
+        </div>
       ) : (
         <>
           {/* Section 1: Users */}
@@ -399,17 +410,31 @@ export default function PenggunaPage() {
                 >
                   Password *
                 </label>
-                <input
-                  id="u-pass"
-                  required
-                  minLength={6}
-                  type="password"
-                  value={newUser.password}
-                  onChange={(e) =>
-                    setNewUser({ ...newUser, password: e.target.value })
-                  }
-                  className="w-full h-[42px] px-3 py-2 ui-input text-sm"
-                />
+                <div className="relative">
+                  <input
+                    id="u-pass"
+                    required
+                    minLength={6}
+                    type={showNewPass ? "text" : "password"}
+                    value={newUser.password}
+                    onChange={(e) =>
+                      setNewUser({ ...newUser, password: e.target.value })
+                    }
+                    className="w-full h-[42px] pl-3 pr-10 py-2 ui-input text-sm"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowNewPass((v) => !v)}
+                    aria-label={showNewPass ? "Sembunyikan password" : "Lihat password"}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-md ui-muted hover:opacity-80"
+                  >
+                    {showNewPass ? (
+                      <EyeOff className="w-4 h-4" aria-hidden="true" />
+                    ) : (
+                      <Eye className="w-4 h-4" aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
               </div>
               <div>
                 <label
@@ -478,7 +503,7 @@ export default function PenggunaPage() {
                         <p className="font-bold flex items-center gap-2">
                           <span>{u.namaLengkap}</span>
                           {isSelf && (
-                            <span className="ui-plate !text-[10px] !py-0.5 !px-1.5">
+                            <span className="ui-chip-active !text-[10px] !py-0.5 !px-2">
                               Akun Anda
                             </span>
                           )}
@@ -676,7 +701,14 @@ export default function PenggunaPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y ui-divider">
-                  {mekaniks.map((m) => (
+                  {mekaniks.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="px-5 py-8 text-center text-xs ui-muted">
+                        Belum ada profil mekanik terdaftar. Gunakan formulir di atas untuk menambahkan mekanik pertama.
+                      </td>
+                    </tr>
+                  ) : (
+                    mekaniks.map((m) => (
                     <tr key={m.id} className="ui-table-row">
                       <td className="px-5 py-3">
                         <p className="font-bold">
@@ -749,7 +781,8 @@ export default function PenggunaPage() {
                         </div>
                       </td>
                     </tr>
-                  ))}
+                  ))
+                  )}
                 </tbody>
               </table>
             </div>
@@ -847,17 +880,31 @@ export default function PenggunaPage() {
             >
               Reset Password Baru (kosongkan jika tidak diubah)
             </label>
-            <input
-              id="eu-pass"
-              type="password"
-              minLength={6}
-              placeholder="Minimal 6 karakter"
-              value={editUserForm.password}
-              onChange={(e) =>
-                setEditUserForm({ ...editUserForm, password: e.target.value })
-              }
-              className="w-full min-h-[44px] px-3.5 py-2 ui-input text-sm"
-            />
+            <div className="relative">
+              <input
+                id="eu-pass"
+                type={showEditPass ? "text" : "password"}
+                minLength={6}
+                placeholder="Minimal 6 karakter"
+                value={editUserForm.password}
+                onChange={(e) =>
+                  setEditUserForm({ ...editUserForm, password: e.target.value })
+                }
+                className="w-full min-h-[44px] pl-3.5 pr-11 py-2 ui-input text-sm"
+              />
+              <button
+                type="button"
+                onClick={() => setShowEditPass((v) => !v)}
+                aria-label={showEditPass ? "Sembunyikan password" : "Lihat password"}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg ui-muted hover:opacity-80"
+              >
+                {showEditPass ? (
+                  <EyeOff className="w-4 h-4" aria-hidden="true" />
+                ) : (
+                  <Eye className="w-4 h-4" aria-hidden="true" />
+                )}
+              </button>
+            </div>
           </div>
           <div className="pt-2 flex justify-end gap-2">
             <button

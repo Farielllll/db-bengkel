@@ -126,6 +126,7 @@ function ServisBaruContent() {
     merekId: "",
     modelTipe: "",
     tahun: String(new Date().getFullYear()),
+    warna: "",
     kilometerTerakhir: "0",
   });
   const [quickKndSaving, setQuickKndSaving] = useState(false);
@@ -292,6 +293,7 @@ function ServisBaruContent() {
           jenisKendaraan: quickKndForm.jenisKendaraan,
           modelTipe: quickKndForm.modelTipe,
           tahun: quickKndForm.tahun ? Number(quickKndForm.tahun) : null,
+          warna: quickKndForm.warna.trim() || null,
           kilometerTerakhir: Number(quickKndForm.kilometerTerakhir || 0),
         }),
       });
@@ -305,6 +307,7 @@ function ServisBaruContent() {
         ...prev,
         platNomor: "",
         modelTipe: "",
+        warna: "",
         kilometerTerakhir: "0",
       }));
       setQuickKndOpen(false);
@@ -573,7 +576,7 @@ function ServisBaruContent() {
                     className="ui-soft p-3 space-y-2"
                   >
                     <div className="grid grid-cols-12 gap-2 items-center">
-                      <div className="col-span-12 sm:col-span-5">
+                      <div className="col-span-12 md:col-span-5">
                         <SearchableSelect
                           ariaLabel={`Pilih jasa baris ${idx + 1}`}
                           value={String(row.jasaServisId)}
@@ -598,7 +601,7 @@ function ServisBaruContent() {
                           }))}
                         />
                       </div>
-                      <div className="col-span-3 sm:col-span-2">
+                      <div className="col-span-3 md:col-span-1">
                         <input
                           aria-label={`Jumlah jasa baris ${idx + 1}`}
                           type="number"
@@ -612,10 +615,10 @@ function ServisBaruContent() {
                             };
                             setSelectedJasa(next);
                           }}
-                          className="w-full min-h-[44px] px-3 py-2 ui-input text-sm text-center font-tech"
+                          className="w-full min-h-[44px] px-2 py-2 ui-input text-sm text-center font-tech"
                         />
                       </div>
-                      <div className="col-span-5 sm:col-span-3">
+                      <div className="col-span-5 md:col-span-3">
                         <input
                           aria-label={`Harga jasa baris ${idx + 1}`}
                           type="number"
@@ -632,7 +635,7 @@ function ServisBaruContent() {
                           className="w-full min-h-[44px] px-3 py-2 ui-input text-sm text-right font-tech"
                         />
                       </div>
-                      <div className="col-span-3 sm:col-span-1 text-right text-xs font-bold font-tech">
+                      <div className="col-span-3 md:col-span-2 text-right text-xs font-bold font-tech whitespace-nowrap">
                         {formatRupiah(row.qty * row.hargaSatuan)}
                       </div>
                       <div className="col-span-1 text-right">
@@ -678,7 +681,7 @@ function ServisBaruContent() {
                 type="button"
                 onClick={addPartRow}
                 disabled={partList.length === 0}
-                className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 ui-btn-soft ui-warn-text text-xs"
+                className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 ui-btn-soft ui-accent-text text-xs"
               >
                 <Plus className="w-3.5 h-3.5" aria-hidden="true" /> Tambah Suku
                 Cadang
@@ -696,7 +699,7 @@ function ServisBaruContent() {
                     key={idx}
                     className="grid grid-cols-12 gap-2 items-center ui-soft p-3"
                   >
-                    <div className="col-span-12 sm:col-span-5">
+                    <div className="col-span-12 md:col-span-5">
                       <SearchableSelect
                         ariaLabel={`Pilih suku cadang baris ${idx + 1}`}
                         value={String(row.sukuCadangId)}
@@ -721,7 +724,7 @@ function ServisBaruContent() {
                         }))}
                       />
                     </div>
-                    <div className="col-span-3 sm:col-span-2">
+                    <div className="col-span-3 md:col-span-1">
                       <input
                         aria-label={`Jumlah suku cadang baris ${idx + 1}`}
                         type="number"
@@ -735,10 +738,10 @@ function ServisBaruContent() {
                           };
                           setSelectedParts(next);
                         }}
-                        className="w-full min-h-[44px] px-3 py-2 ui-input text-sm text-center font-tech"
+                        className="w-full min-h-[44px] px-2 py-2 ui-input text-sm text-center font-tech"
                       />
                     </div>
-                    <div className="col-span-5 sm:col-span-3">
+                    <div className="col-span-5 md:col-span-3">
                       <input
                         aria-label={`Harga suku cadang baris ${idx + 1}`}
                         type="number"
@@ -755,7 +758,7 @@ function ServisBaruContent() {
                         className="w-full min-h-[44px] px-3 py-2 ui-input text-sm text-right font-tech"
                       />
                     </div>
-                    <div className="col-span-3 sm:col-span-1 text-right text-xs font-bold font-tech">
+                    <div className="col-span-3 md:col-span-2 text-right text-xs font-bold font-tech whitespace-nowrap">
                       {formatRupiah(row.qty * row.hargaSatuan)}
                     </div>
                     <div className="col-span-1 text-right">
@@ -1037,7 +1040,7 @@ function ServisBaruContent() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label
                 htmlFor="qk-tahun"
@@ -1053,6 +1056,24 @@ function ServisBaruContent() {
                   setQuickKndForm({ ...quickKndForm, tahun: e.target.value })
                 }
                 className="w-full min-h-[44px] px-3 py-2 ui-input text-sm font-tech"
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="qk-warna"
+                className="block text-xs font-semibold ui-muted mb-1"
+              >
+                Warna
+              </label>
+              <input
+                id="qk-warna"
+                type="text"
+                placeholder="Putih / Hitam / Biru"
+                value={quickKndForm.warna}
+                onChange={(e) =>
+                  setQuickKndForm({ ...quickKndForm, warna: e.target.value })
+                }
+                className="w-full min-h-[44px] px-3 py-2 ui-input text-sm"
               />
             </div>
             <div>

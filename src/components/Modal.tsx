@@ -93,7 +93,7 @@ export function Modal({
       >
         <div
           className="px-6 py-4 border-b ui-divider flex items-center justify-between gap-3 sticky top-0 z-10"
-          style={{ backgroundColor: "var(--bg-island)" }}
+          style={{ background: "var(--bg-surface-solid)" }}
         >
           <div className="min-w-0">
             <h2 id={titleId} className="text-base font-bold leading-snug">
