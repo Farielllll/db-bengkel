@@ -1,6 +1,9 @@
 # Bengkel Faye: Dashboard Web
 Aplikasi web manajemen bengkel **Mobil & Motor** berbasis **Next.js 15 (App Router, TypeScript, Tailwind CSS v4) + Prisma ORM + PostgreSQL (Neon)** dengan visualisasi kendaraan **3D WebGL (Three.js)** dan sistem desain **Deep Ember (Mode Terang & Mode Gelap)**.
 
+## Video Demo & Database Query
+- **Link Video Demo & File Query SQL (`.sql`):** https://drive.google.com/drive/folders/11P5Z0Oli-YfslogCM6UMY5BJYQENNXjT
+
 ---
 
 ## Fitur Utama
