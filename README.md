@@ -1,5 +1,4 @@
-# Bengkel Faye: Sistem Manajemen Operasional Bengkel
-
+# Bengkel Faye: Dashboard Web
 Aplikasi web manajemen bengkel **Mobil & Motor** berbasis **Next.js 15 (App Router, TypeScript, Tailwind CSS v4) + Prisma ORM + PostgreSQL (Neon)** dengan visualisasi kendaraan **3D WebGL (Three.js)** dan sistem desain **Deep Ember (Mode Terang & Mode Gelap)**.
 
 ---
