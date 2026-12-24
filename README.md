@@ -1,4 +1,4 @@
-# Bengkel Faye — Sistem Manajemen Operasional Bengkel
+# Bengkel Faye: Sistem Manajemen Operasional Bengkel
 
 Aplikasi web manajemen bengkel **Mobil & Motor** berbasis **Next.js 15 (App Router, TypeScript, Tailwind CSS v4) + Prisma ORM + PostgreSQL (Neon)** dengan visualisasi kendaraan **3D WebGL (Three.js)** dan sistem desain **Deep Ember (Mode Terang & Mode Gelap)**.
 
@@ -11,7 +11,7 @@ Akses halaman, menu sidebar, pencarian cepat (`Ctrl+K`), dan respon API dipisahk
 
 | Role | Hak Akses Utama | Pembatasan Privasi |
 | :--- | :--- | :--- |
-| **Administrator** | Akses penuh seluruh operasional, pengguna & mekanik, katalog & tarif, gudang, laporan, dan pembayaran cadangan (*backup kasir*) | — |
+| **Administrator** | Akses penuh seluruh operasional, pengguna & mekanik, katalog & tarif, gudang, laporan, dan pembayaran cadangan (*backup kasir*) | Tidak ada |
 | **Kasir / Service Advisor** | Dashboard Kasir, pendaftaran servis baru, antrian & detail servis, panel kasir (pembayaran + cetak nota/struk + WhatsApp), pelanggan, kendaraan, cek stok, laporan pendapatan | Tidak melihat harga beli modal (HPP), mutasi stok, supplier, dan pengguna |
 | **Mekanik** | Dashboard Mekanik, klaim antrian menunggu mekanik, progres servis 1-klik (`Antrian → Diperiksa → Dikerjakan → Selesai`), riwayat teknis kendaraan, cek stok & lokasi rak | Tidak melihat menu Pelanggan, no HP/alamat pemilik, harga jasa/suku cadang, maupun panel pembayaran |
 | **Staff Gudang** | Dashboard Gudang, persediaan suku cadang, mutasi stok (restok, stok opname, retur), supplier, kategori suku cadang, laporan mutasi stok | Tidak mengakses menu Servis, Pelanggan, Kendaraan, maupun laporan keuangan kasir |
@@ -53,11 +53,11 @@ cp .env.example .env
 ```
 
 Isi variabel koneksi PostgreSQL Cloud (**Neon** / **Supabase**) dan identitas bengkel:
-- `DATABASE_URL` — Connection pooler URL (`?pgbouncer=true&sslmode=require`)
-- `DIRECT_URL` — Direct connection URL (port `5432`) untuk `prisma db push` / migrasi
-- `JWT_SECRET` — String acak minimal 32 karakter (wajib diisi di lingkungan produksi)
+- `DATABASE_URL`: Connection pooler URL (`?pgbouncer=true&sslmode=require`)
+- `DIRECT_URL`: Direct connection URL (port `5432`) untuk `prisma db push` / migrasi
+- `JWT_SECRET`: String acak minimal 32 karakter (wajib diisi di lingkungan produksi)
 - `NEXT_PUBLIC_BENGKEL_NAME`, `NEXT_PUBLIC_BENGKEL_ADDRESS`, `NEXT_PUBLIC_BENGKEL_PHONE`
-- `NEXT_PUBLIC_DEMO_MODE` — Set `"false"` di produksi bengkel nyata untuk menyembunyikan panel Akun Demo di halaman `/login`
+- `NEXT_PUBLIC_DEMO_MODE`: Set `"false"` di produksi bengkel nyata untuk menyembunyikan panel Akun Demo di halaman `/login`
 
 ### 2. Install Dependensi & Sinkronkan Database
 

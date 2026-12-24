@@ -786,7 +786,7 @@ function SukuCadangContent() {
                   htmlFor="part-koreksi-alasan"
                   className="block text-xs ui-muted mb-1"
                 >
-                  Alasan koreksi (opsional — otomatis tercatat sebagai Stok Opname di Mutasi Stok)
+                  Alasan koreksi (opsional, otomatis tercatat sebagai Stok Opname di Mutasi Stok)
                 </label>
                 <input
                   id="part-koreksi-alasan"

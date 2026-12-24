@@ -669,7 +669,7 @@ export function AppShell({ user, lowStockCount = 0, children }: AppShellProps) {
                     ? "Ketik plat nomor, nomor nota, pelanggan, atau SKU..."
                     : "Ketik nama suku cadang, SKU, atau lokasi rak..."
                 }
-                className="w-full bg-transparent text-sm outline-none"
+                className="w-full bg-transparent text-sm rounded-lg px-2 py-1 focus-visible:outline-2 focus-visible:outline-[var(--accent)] focus-visible:outline-offset-2"
                 style={{ color: "var(--text-primary)" }}
               />
               <button
