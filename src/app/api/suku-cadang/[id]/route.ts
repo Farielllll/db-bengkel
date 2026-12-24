@@ -11,6 +11,8 @@ const updateSchema = z.object({
   satuan: z.string().min(1).optional(),
   hargaBeli: z.coerce.number().min(0).optional(),
   hargaJual: z.coerce.number().min(0).optional(),
+  stokSaatIni: z.coerce.number().int().min(0).optional(),
+  alasanKoreksiStok: z.string().max(255).optional().nullable(),
   stokMinimum: z.coerce.number().int().min(0).optional(),
   lokasiRak: z.string().optional().nullable(),
   aktif: z.boolean().optional(),
@@ -78,10 +80,43 @@ export async function PATCH(
       );
     }
 
-    const updated = await prisma.sukuCadang.update({
-      where: { id },
-      data: parsed.data,
-      include: { kategori: true, supplier: true },
+    const { alasanKoreksiStok, ...updateFields } = parsed.data;
+
+    const updated = await prisma.$transaction(async (tx) => {
+      const existing = await tx.sukuCadang.findUnique({ where: { id } });
+      if (!existing) {
+        throw new Error("APP_ERROR: Suku cadang tidak ditemukan.");
+      }
+
+      const nextStok = updateFields.stokSaatIni;
+      const stockChanged =
+        nextStok !== undefined && nextStok !== existing.stokSaatIni;
+
+      const saved = await tx.sukuCadang.update({
+        where: { id },
+        data: updateFields,
+        include: { kategori: true, supplier: true },
+      });
+
+      if (stockChanged && nextStok !== undefined) {
+        await tx.mutasiStok.create({
+          data: {
+            sukuCadangId: id,
+            supplierId: saved.supplierId ?? null,
+            dicatatOlehId: auth.user.userId,
+            tipeMutasi: "PENYESUAIAN_OPNAME",
+            qty: nextStok - existing.stokSaatIni,
+            stokSebelum: existing.stokSaatIni,
+            stokSesudah: nextStok,
+            hargaSatuan: saved.hargaBeli,
+            catatan:
+              alasanKoreksiStok?.trim() ||
+              "Koreksi stok langsung dari halaman Suku Cadang",
+          },
+        });
+      }
+
+      return saved;
     });
     return NextResponse.json({ data: updated });
   } catch (err) {

@@ -42,6 +42,19 @@ export async function PATCH(
       );
     }
 
+    if (id === auth.user.userId && parsed.data.roleId !== undefined) {
+      const currentUser = await prisma.user.findUnique({
+        where: { id },
+        select: { roleId: true },
+      });
+      if (currentUser && parsed.data.roleId !== currentUser.roleId) {
+        return NextResponse.json(
+          { error: "Tidak dapat mengubah peran akun yang sedang Anda gunakan." },
+          { status: 400 }
+        );
+      }
+    }
+
     const updateData: Record<string, unknown> = {};
     if (parsed.data.roleId !== undefined) updateData.roleId = parsed.data.roleId;
     if (parsed.data.namaLengkap !== undefined)

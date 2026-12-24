@@ -144,8 +144,11 @@ export function getWibDateKey(date: Date = new Date()): string {
   }).format(date);
 }
 
-export function buildWhatsAppUrl(phone: string, message: string): string | null {
-  const digits = phone.replace(/\D/g, "");
+export function buildWhatsAppUrl(
+  phone: string | null | undefined,
+  message: string
+): string | null {
+  const digits = (phone || "").replace(/\D/g, "");
   if (digits.length < 8) return null;
   let normalized = digits;
   if (normalized.startsWith("0")) {
@@ -166,8 +169,12 @@ export function generateCode(prefix: string): string {
 }
 
 export function escapeCsvCell(value: unknown): string {
-  const str = String(value ?? "");
-  if (str.includes(",") || str.includes('"') || str.includes("\n")) {
+  let str = String(value ?? "");
+  // Cegah CSV / Excel Formula Injection (awalan =, +, -, @, tab, CR)
+  if (/^[=+\-@\t\r]/.test(str)) {
+    str = `'${str}`;
+  }
+  if (str.includes(",") || str.includes('"') || str.includes("\n") || str.includes("\r")) {
     return `"${str.replace(/"/g, '""')}"`;
   }
   return str;

@@ -86,10 +86,22 @@ export async function GET(
       );
     }
 
-    // Sembunyikan harga beli modal dari role non-Admin/Gudang
+    // Sembunyikan data sensitif sesuai role (harga modal untuk non-Admin/Gudang, kontak & pembayaran untuk Mekanik)
     if (auth.user.role !== "ADMIN" && auth.user.role !== "GUDANG") {
+      const isMekanik = auth.user.role === "MEKANIK";
       const sanitized = {
         ...data,
+        ...(isMekanik
+          ? {
+              pelanggan: {
+                ...data.pelanggan,
+                noHp: "",
+                email: null,
+                alamat: null,
+              },
+              pembayaran: null,
+            }
+          : {}),
         detailSukuCadang: data.detailSukuCadang.map((d) => ({
           ...d,
           sukuCadang: {

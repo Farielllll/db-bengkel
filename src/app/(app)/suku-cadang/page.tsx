@@ -80,6 +80,7 @@ function SukuCadangContent() {
     hargaBeli: "0",
     hargaJual: "0",
     stokSaatIni: "0",
+    alasanKoreksiStok: "",
     stokMinimum: "5",
     lokasiRak: "",
   });
@@ -138,6 +139,7 @@ function SukuCadangContent() {
       hargaBeli: "0",
       hargaJual: "0",
       stokSaatIni: "0",
+      alasanKoreksiStok: "",
       stokMinimum: "5",
       lokasiRak: "",
     });
@@ -156,6 +158,7 @@ function SukuCadangContent() {
       hargaBeli: String(Number(item.hargaBeli ?? 0)),
       hargaJual: String(Number(item.hargaJual)),
       stokSaatIni: String(item.stokSaatIni),
+      alasanKoreksiStok: "",
       stokMinimum: String(item.stokMinimum),
       lokasiRak: item.lokasiRak || "",
     });
@@ -168,6 +171,8 @@ function SukuCadangContent() {
     setSaving(true);
     setFormError(null);
     try {
+      const nextStokNum = Number(form.stokSaatIni);
+      const stockChanged = editing && nextStokNum !== editing.stokSaatIni;
       const payload = {
         kategoriId: Number(form.kategoriId),
         supplierId: form.supplierId ? Number(form.supplierId) : null,
@@ -176,7 +181,10 @@ function SukuCadangContent() {
         satuan: form.satuan,
         hargaBeli: Number(form.hargaBeli),
         hargaJual: Number(form.hargaJual),
-        ...(!editing ? { stokSaatIni: Number(form.stokSaatIni) } : {}),
+        stokSaatIni: nextStokNum,
+        ...(stockChanged && form.alasanKoreksiStok.trim()
+          ? { alasanKoreksiStok: form.alasanKoreksiStok.trim() }
+          : {}),
         stokMinimum: Number(form.stokMinimum),
         lokasiRak: form.lokasiRak || null,
       };
@@ -192,7 +200,9 @@ function SukuCadangContent() {
       setModalOpen(false);
       showToast(
         editing
-          ? "Data suku cadang berhasil diperbarui."
+          ? stockChanged
+            ? "Suku cadang & koreksi stok diperbarui (otomatis tercatat di Mutasi Stok)."
+            : "Data suku cadang berhasil diperbarui."
           : "Suku cadang baru berhasil ditambahkan."
       );
       window.dispatchEvent(new Event("bf:stock-changed"));
@@ -726,26 +736,25 @@ function SukuCadangContent() {
                 className="w-full min-h-[44px] px-3 py-2 ui-input text-sm font-tech"
               />
             </div>
-            {!editing && (
-              <div>
-                <label
-                  htmlFor="part-stok"
-                  className="block text-xs font-semibold ui-muted mb-1"
-                >
-                  Stok Awal
-                </label>
-                <input
-                  id="part-stok"
-                  type="number"
-                  min={0}
-                  value={form.stokSaatIni}
-                  onChange={(e) =>
-                    setForm({ ...form, stokSaatIni: e.target.value })
-                  }
-                  className="w-full min-h-[44px] px-3 py-2 ui-input text-sm font-tech"
-                />
-              </div>
-            )}
+            <div>
+              <label
+                htmlFor="part-stok"
+                className="block text-xs font-semibold ui-muted mb-1"
+              >
+                {editing ? "Stok Saat Ini *" : "Stok Awal"}
+              </label>
+              <input
+                id="part-stok"
+                type="number"
+                min={0}
+                required={!!editing}
+                value={form.stokSaatIni}
+                onChange={(e) =>
+                  setForm({ ...form, stokSaatIni: e.target.value })
+                }
+                className="w-full min-h-[44px] px-3 py-2 ui-input text-sm font-tech"
+              />
+            </div>
             <div>
               <label
                 htmlFor="part-min"
@@ -767,11 +776,30 @@ function SukuCadangContent() {
             </div>
           </div>
 
-          {editing && (
-            <p className="text-xs ui-muted ui-soft p-3">
-              Untuk mengubah jumlah stok saat ini ({editing.stokSaatIni}{" "}
-              {editing.satuan}), gunakan menu <strong>Mutasi Stok</strong> atau tombol <strong>Restock</strong> agar histori audit tetap tercatat.
-            </p>
+          {editing && Number(form.stokSaatIni) !== editing.stokSaatIni && (
+            <div className="ui-soft p-3.5 space-y-2">
+              <p className="text-xs font-semibold">
+                Koreksi stok: <span className="font-tech">{editing.stokSaatIni} → {Number(form.stokSaatIni || 0)} {editing.satuan}</span>
+              </p>
+              <div>
+                <label
+                  htmlFor="part-koreksi-alasan"
+                  className="block text-xs ui-muted mb-1"
+                >
+                  Alasan koreksi (opsional — otomatis tercatat sebagai Stok Opname di Mutasi Stok)
+                </label>
+                <input
+                  id="part-koreksi-alasan"
+                  type="text"
+                  value={form.alasanKoreksiStok}
+                  onChange={(e) =>
+                    setForm({ ...form, alasanKoreksiStok: e.target.value })
+                  }
+                  placeholder="Contoh: Salah input jumlah awal / hasil cek rak fisik"
+                  className="w-full min-h-[40px] px-3 py-1.5 ui-input text-xs"
+                />
+              </div>
+            </div>
           )}
 
           <div className="pt-2 flex justify-end gap-2">
