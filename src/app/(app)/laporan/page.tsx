@@ -321,10 +321,19 @@ export default function LaporanPage() {
       {error && (
         <div
           role="alert"
-          className="p-4 rounded-[14px] st-DANGER text-sm flex items-center gap-2"
+          className="p-4 rounded-[14px] st-DANGER text-sm flex flex-wrap items-center justify-between gap-3"
         >
-          <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-          <span>{error}</span>
+          <span className="inline-flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>{error}</span>
+          </span>
+          <button
+            type="button"
+            onClick={() => loadReport(type, from, to)}
+            className="min-h-[36px] px-3 py-1 ui-btn-soft text-xs font-semibold"
+          >
+            Coba Lagi
+          </button>
         </div>
       )}
 

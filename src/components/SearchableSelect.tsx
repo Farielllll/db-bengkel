@@ -186,6 +186,7 @@ export function SearchableSelect({
               <input
                 ref={inputRef}
                 type="text"
+                aria-label={searchPlaceholder}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={handleSearchKeyDown}

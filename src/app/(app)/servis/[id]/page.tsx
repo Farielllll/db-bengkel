@@ -233,6 +233,7 @@ export default function ServisDetailPage() {
 
   async function loadDetail() {
     setLoading(true);
+    setError(null);
     try {
       const [meRes, sRes, jRes, pRes, mRes] = await Promise.all([
         fetch("/api/auth/me"),
@@ -280,7 +281,13 @@ export default function ServisDetailPage() {
           }))
         );
         setJumlahBayar(String(Number(d.totalBiaya)));
+      } else if (!sRes.ok && sRes.status !== 404) {
+        setError(sJson.error || "Gagal memuat detail servis.");
       }
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Gagal memuat detail servis."
+      );
     } finally {
       setLoading(false);
     }
@@ -378,16 +385,29 @@ export default function ServisDetailPage() {
 
   if (!data) {
     return (
-      <div className="p-6 ui-card space-y-2">
-        <p className="font-semibold">Data servis tidak ditemukan.</p>
-        <Link
-          href="/servis"
-          className="text-sm font-semibold hover:underline inline-flex items-center gap-1.5"
-          style={{ color: "var(--accent)" }}
-        >
-          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-          Kembali ke daftar servis
-        </Link>
+      <div className="p-6 ui-card space-y-3">
+        <p className="font-semibold">
+          {error || "Data servis tidak ditemukan."}
+        </p>
+        <div className="flex flex-wrap items-center gap-3">
+          {error && (
+            <button
+              type="button"
+              onClick={loadDetail}
+              className="min-h-[40px] px-4 py-1.5 ui-btn-soft text-xs font-semibold"
+            >
+              Coba Lagi
+            </button>
+          )}
+          <Link
+            href="/servis"
+            className="text-sm font-semibold hover:underline inline-flex items-center gap-1.5"
+            style={{ color: "var(--accent)" }}
+          >
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+            Kembali ke daftar servis
+          </Link>
+        </div>
       </div>
     );
   }

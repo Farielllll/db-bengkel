@@ -131,43 +131,51 @@ function ServisBaruContent() {
   });
   const [quickKndSaving, setQuickKndSaving] = useState(false);
 
-  useEffect(() => {
-    Promise.all([
-      fetch("/api/pelanggan").then((r) => r.json()),
-      fetch("/api/kendaraan").then((r) => r.json()),
-      fetch("/api/merek-kendaraan").then((r) => r.json()),
-      fetch("/api/mekanik").then((r) => r.json()),
-      fetch("/api/jasa-servis?aktif=true").then((r) => r.json()),
-      fetch("/api/suku-cadang?aktif=true").then((r) => r.json()),
-    ])
-      .then(([p, k, mk, m, j, s]) => {
-        const kData: KendaraanOpt[] = k.data || [];
-        setPelangganList(p.data || []);
-        setKendaraanList(kData);
-        setMerekList(mk.data || []);
-        if (mk.data?.[0]) {
-          setQuickKndForm((prev) => ({
-            ...prev,
-            merekId: String(mk.data[0].id),
-          }));
-        }
-        setMekanikList(
-          (m.data || []).filter((x: MekanikOpt) => x.status !== "NONAKTIF")
-        );
-        setJasaList(j.data || []);
-        setPartList(s.data || []);
+  async function loadOptions() {
+    setLoadingOpts(true);
+    setError(null);
+    try {
+      const [p, k, mk, m, j, s] = await Promise.all([
+        fetch("/api/pelanggan").then((r) => r.json()),
+        fetch("/api/kendaraan").then((r) => r.json()),
+        fetch("/api/merek-kendaraan").then((r) => r.json()),
+        fetch("/api/mekanik").then((r) => r.json()),
+        fetch("/api/jasa-servis?aktif=true").then((r) => r.json()),
+        fetch("/api/suku-cadang?aktif=true").then((r) => r.json()),
+      ]);
+      const kData: KendaraanOpt[] = k.data || [];
+      setPelangganList(p.data || []);
+      setKendaraanList(kData);
+      setMerekList(mk.data || []);
+      if (mk.data?.[0]) {
+        setQuickKndForm((prev) => ({
+          ...prev,
+          merekId: String(mk.data[0].id),
+        }));
+      }
+      setMekanikList(
+        (m.data || []).filter((x: MekanikOpt) => x.status !== "NONAKTIF")
+      );
+      setJasaList(j.data || []);
+      setPartList(s.data || []);
 
-        if (presetKendaraanId) {
-          const found = kData.find((x) => String(x.id) === presetKendaraanId);
-          if (found) {
-            setPelangganId(String(found.pelangganId));
-            setKendaraanId(String(found.id));
-            setKilometerSaatServis(String(found.kilometerTerakhir));
-          }
+      if (presetKendaraanId) {
+        const found = kData.find((x) => String(x.id) === presetKendaraanId);
+        if (found) {
+          setPelangganId(String(found.pelangganId));
+          setKendaraanId(String(found.id));
+          setKilometerSaatServis(String(found.kilometerTerakhir));
         }
-      })
-      .catch(() => setError("Gagal memuat data formulir servis."))
-      .finally(() => setLoadingOpts(false));
+      }
+    } catch {
+      setError("Gagal memuat data formulir servis.");
+    } finally {
+      setLoadingOpts(false);
+    }
+  }
+
+  useEffect(() => {
+    loadOptions();
   }, [presetKendaraanId]);
 
   const selectedVehicle = useMemo(
@@ -380,10 +388,21 @@ function ServisBaruContent() {
       {error && (
         <div
           role="alert"
-          className="p-4 rounded-[14px] st-DANGER text-sm flex items-center gap-2"
+          className="p-4 rounded-[14px] st-DANGER text-sm flex flex-wrap items-center justify-between gap-3"
         >
-          <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-          <span>{error}</span>
+          <span className="inline-flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>{error}</span>
+          </span>
+          {pelangganList.length === 0 && (
+            <button
+              type="button"
+              onClick={loadOptions}
+              className="min-h-[36px] px-3 py-1 ui-btn-soft text-xs font-semibold"
+            >
+              Coba Lagi
+            </button>
+          )}
         </div>
       )}
 

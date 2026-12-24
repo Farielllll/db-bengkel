@@ -193,7 +193,7 @@ export async function PATCH(
         return NextResponse.json(
           {
             error:
-              "Work Order ini ditugaskan ke mekanik lain. Anda hanya dapat mengubah tugas Anda sendiri.",
+              "Servis ini ditugaskan ke mekanik lain. Anda hanya dapat mengubah tugas Anda sendiri.",
           },
           { status: 403 }
         );
@@ -230,7 +230,7 @@ export async function PATCH(
         parsed.data.reopen
       ) {
         return NextResponse.json(
-          { error: "Mekanik tidak berwenang mengubah diskon, pajak, atau membuka ulang WO." },
+          { error: "Mekanik tidak berwenang mengubah diskon, pajak, atau membuka ulang servis." },
           { status: 403 }
         );
       }
@@ -240,13 +240,13 @@ export async function PATCH(
     if (parsed.data.reopen) {
       if (!isAdmin) {
         return NextResponse.json(
-          { error: "Hanya Administrator yang dapat membuka ulang Work Order selesai." },
+          { error: "Hanya Administrator yang dapat membuka ulang servis selesai." },
           { status: 403 }
         );
       }
       if (existing.status !== "SELESAI") {
         return NextResponse.json(
-          { error: "Hanya Work Order berstatus Selesai yang dapat dibuka kembali." },
+          { error: "Hanya servis berstatus Selesai yang dapat dibuka kembali." },
           { status: 400 }
         );
       }
@@ -288,7 +288,7 @@ export async function PATCH(
         return NextResponse.json(
           {
             error:
-              "Item suku cadang tidak dapat diubah karena stok sudah terpotong. Minta Administrator membuka ulang WO jika perlu koreksi.",
+              "Item suku cadang tidak dapat diubah karena stok sudah terpotong. Minta Administrator membuka ulang servis jika perlu koreksi.",
           },
           { status: 400 }
         );
@@ -297,7 +297,7 @@ export async function PATCH(
         return NextResponse.json(
           {
             error:
-              "Transaksi yang sudah selesai dan memotong stok tidak dapat dibatalkan langsung. Buka ulang WO terlebih dahulu.",
+              "Transaksi yang sudah selesai dan memotong stok tidak dapat dibatalkan langsung. Buka ulang servis terlebih dahulu.",
           },
           { status: 400 }
         );

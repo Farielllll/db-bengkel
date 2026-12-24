@@ -437,21 +437,21 @@ export default function KendaraanPage() {
                         </p>
                       )}
                     </td>
-                    <td className="px-5 py-3.5 text-right font-tech">
-                      <span className="inline-flex items-center gap-1">
+                    <td className="px-3.5 2xl:px-5 py-3.5 text-right font-tech whitespace-nowrap">
+                      <span className="inline-flex items-center gap-1 whitespace-nowrap">
                         <Gauge
-                          className="w-3.5 h-3.5 ui-muted"
+                          className="w-3.5 h-3.5 ui-muted shrink-0"
                           aria-hidden="true"
                         />
                         {formatAngka(item.kilometerTerakhir)} km
                       </span>
                     </td>
-                    <td className="px-5 py-3.5 text-center">
+                    <td className="px-3.5 2xl:px-5 py-3.5 text-center whitespace-nowrap">
                       <Link
                         href={`/kendaraan/${item.id}`}
-                        className="min-h-[36px] inline-flex items-center gap-1 px-2.5 py-1 ui-btn-soft ui-accent-text text-xs"
+                        className="min-h-[36px] inline-flex items-center gap-1 px-2.5 py-1 ui-btn-soft ui-accent-text text-xs whitespace-nowrap"
                       >
-                        <History className="w-3.5 h-3.5" aria-hidden="true" />
+                        <History className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                         {item._count.transaksiServis} Servis
                       </Link>
                     </td>

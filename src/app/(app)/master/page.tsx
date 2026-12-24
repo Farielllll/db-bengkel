@@ -309,30 +309,48 @@ export default function MasterDataPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="fluid-h1 font-bold">
-          {isGudang ? "Kategori Suku Cadang" : "Katalog & Tarif"}
-        </h1>
-        <p className="text-sm ui-muted">
-          {isGudang
-            ? "Kelola kategori suku cadang untuk pengelompokan persediaan gudang."
-            : isKasir
-              ? "Lihat daftar jasa servis, tarif standar, kategori, dan merek kendaraan."
-              : "Kelola katalog jasa servis, tarif standar, kategori, dan merek kendaraan."}
-        </p>
+        {loading && !role ? (
+          <div className="space-y-2">
+            <div className="h-8 w-52 ui-soft animate-pulse" />
+            <div className="h-4 w-80 ui-soft animate-pulse" />
+          </div>
+        ) : (
+          <>
+            <h1 className="fluid-h1 font-bold">
+              {isGudang ? "Kategori Suku Cadang" : "Katalog & Tarif"}
+            </h1>
+            <p className="text-sm ui-muted">
+              {isGudang
+                ? "Kelola kategori suku cadang untuk pengelompokan persediaan gudang."
+                : isKasir
+                  ? "Lihat daftar jasa servis, tarif standar, kategori, dan merek kendaraan."
+                  : "Kelola katalog jasa servis, tarif standar, kategori, dan merek kendaraan."}
+            </p>
+          </>
+        )}
       </div>
 
       {error && (
         <div
           role="alert"
-          className="p-3.5 rounded-[14px] st-DANGER text-sm flex items-center gap-2"
+          className="p-3.5 rounded-[14px] st-DANGER text-sm flex flex-wrap items-center justify-between gap-3"
         >
-          <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-          <span>{error}</span>
+          <span className="inline-flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>{error}</span>
+          </span>
+          <button
+            type="button"
+            onClick={loadAll}
+            className="min-h-[36px] px-3 py-1 ui-btn-soft text-xs font-semibold"
+          >
+            Coba Lagi
+          </button>
         </div>
       )}
 
       {/* Tabs */}
-      {visibleTabs.length > 1 && (
+      {!loading && visibleTabs.length > 1 && (
         <div
           role="tablist"
           aria-label="Kategori katalog dan tarif"

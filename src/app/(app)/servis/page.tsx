@@ -357,16 +357,16 @@ function ServisListContent() {
               return (
                 <section
                   key={col.key}
-                  className="ui-soft p-3.5 space-y-3"
+                  className="ui-soft p-2.5 2xl:p-3.5 space-y-2.5 2xl:space-y-3 min-w-0"
                   aria-label={`Kolom ${col.title}`}
                 >
                   <div className="flex items-center justify-between px-1">
-                    <h2 className="text-xs font-semibold">{col.title}</h2>
-                    <span className="font-tech text-xs font-semibold px-2.5 py-0.5 rounded-[7px] ui-card">
+                    <h2 className="text-xs font-semibold truncate">{col.title}</h2>
+                    <span className="font-tech text-xs font-semibold px-2 py-0.5 rounded-[7px] ui-card shrink-0">
                       {colItems.length}
                     </span>
                   </div>
-                  <div className="space-y-3">
+                  <div className="space-y-2.5 2xl:space-y-3">
                     {colItems.length === 0 ? (
                       <div className="ui-card p-5 text-center text-xs ui-muted">
                         Belum ada unit
@@ -388,22 +388,22 @@ function ServisListContent() {
                         return (
                           <article
                             key={wo.id}
-                            className="ui-card ui-card-interactive p-4 space-y-3"
+                            className="ui-card ui-card-interactive p-3 2xl:p-4 space-y-2.5 min-w-0 overflow-hidden"
                           >
                             <div className="flex items-center justify-between gap-2">
                               <span className="ui-plate">
                                 {wo.kendaraan.platNomor}
                               </span>
-                              <span className="ui-muted">
+                              <span className="ui-muted shrink-0">
                                 <VehicleIcon jenis={wo.kendaraan.jenisKendaraan} />
                               </span>
                             </div>
-                            <div>
-                              <p className="text-sm font-semibold leading-snug">
+                            <div className="min-w-0">
+                              <p className="text-sm font-semibold leading-snug truncate">
                                 {wo.kendaraan.merek.namaMerek}{" "}
                                 {wo.kendaraan.modelTipe}
                               </p>
-                              <p className="text-xs ui-muted mt-0.5">
+                              <p className="text-xs ui-muted mt-0.5 truncate">
                                 {wo.pelanggan.namaPelanggan}
                                 {wo.kilometerSaatServis ? (
                                   <span className="font-tech">
@@ -413,40 +413,38 @@ function ServisListContent() {
                                 ) : null}
                               </p>
                             </div>
-                            <div className="flex items-center justify-between gap-2 text-xs ui-muted">
-                              <span className="truncate">
+                            <div className="space-y-0.5 text-xs ui-muted min-w-0">
+                              <p className="truncate">
                                 {wo.mekanik?.namaMekanik || "Belum ditugaskan"}
-                              </span>
-                              <span className="font-tech shrink-0">
+                              </p>
+                              <p className="font-tech text-[11px] truncate">
                                 {wo.noInvoice}
-                              </span>
+                              </p>
                             </div>
                             <StepTrack status={wo.status} />
-                            <div className="flex items-center justify-between gap-2 pt-1">
+                            <div className="space-y-2 pt-1">
                               {role !== "MEKANIK" ? (
-                                <strong className="font-tech text-xs font-bold">
+                                <p className="font-tech text-xs font-bold">
                                   {formatRupiah(wo.totalBiaya)}
-                                </strong>
+                                </p>
                               ) : (
-                                <span className="text-xs ui-muted">
+                                <p className="text-xs ui-muted">
                                   {wo._count.detailJasa} jasa ·{" "}
                                   {wo._count.detailSukuCadang} suku cadang
-                                </span>
+                                </p>
                               )}
-                              <div className="flex items-center gap-1.5">
+                              <div className="flex items-center gap-1.5 w-full">
                                 <Link
                                   href={`/servis/${wo.id}`}
-                                  className="ui-btn-soft px-3 min-h-[36px] inline-flex items-center text-xs"
+                                  className="ui-btn-soft flex-1 justify-center px-2 min-h-[36px] inline-flex items-center text-xs whitespace-nowrap"
                                 >
-                                  {role === "KASIR"
-                                    ? "Detail & Kasir"
-                                    : "Detail"}
+                                  Detail
                                 </Link>
                                 {wo.status === "SELESAI" &&
                                 (role === "ADMIN" || role === "KASIR") ? (
                                   <Link
                                     href={`/servis/${wo.id}#panel-kasir`}
-                                    className="ui-btn-primary px-3 min-h-[36px] inline-flex items-center text-xs"
+                                    className="ui-btn-primary flex-1 justify-center px-2 min-h-[36px] inline-flex items-center text-xs whitespace-nowrap"
                                   >
                                     Bayar
                                   </Link>
@@ -456,7 +454,7 @@ function ServisListContent() {
                                     type="button"
                                     disabled={busyId === wo.id}
                                     onClick={() => advanceQuick(wo, nextQuick)}
-                                    className="ui-btn-primary px-3 min-h-[36px] text-xs"
+                                    className="ui-btn-primary flex-1 justify-center px-2 min-h-[36px] text-xs whitespace-nowrap"
                                   >
                                     {busyId === wo.id ? "..." : "Lanjut"}
                                   </button>
@@ -597,16 +595,16 @@ function ServisListContent() {
                   style={{ background: "var(--bg-soft)" }}
                 >
                   <tr>
-                    <th className="px-3.5 xl:px-5 py-3 font-semibold">Kendaraan</th>
-                    <th className="px-3.5 xl:px-5 py-3 font-semibold">
+                    <th className="px-3 2xl:px-5 py-3 font-semibold">Kendaraan</th>
+                    <th className="px-3 2xl:px-5 py-3 font-semibold">
                       No. Nota &amp; Pelanggan
                     </th>
-                    <th className="hidden xl:table-cell px-5 py-3 font-semibold">Mekanik</th>
-                    <th className="px-3.5 xl:px-5 py-3 font-semibold">Status &amp; Progres</th>
-                    <th className="px-3.5 xl:px-5 py-3 font-semibold text-right">
+                    <th className="hidden 2xl:table-cell px-5 py-3 font-semibold">Mekanik</th>
+                    <th className="px-3 2xl:px-5 py-3 font-semibold">Status &amp; Progres</th>
+                    <th className="px-3 2xl:px-5 py-3 font-semibold text-right">
                       Ringkasan
                     </th>
-                    <th className="px-3.5 xl:px-5 py-3 font-semibold text-right">Aksi</th>
+                    <th className="px-3 2xl:px-5 py-3 font-semibold text-right">Aksi</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y ui-divider">
@@ -667,16 +665,16 @@ function ServisListContent() {
                       };
                       return (
                         <tr key={item.id} className="ui-table-row">
-                          <td className="px-3.5 xl:px-5 py-3">
+                          <td className="px-3 2xl:px-5 py-3">
                             <div className="flex items-center gap-2.5">
-                              <div className="hidden xl:flex w-9 h-9 rounded-[10px] ui-soft items-center justify-center shrink-0">
+                              <div className="hidden 2xl:flex w-9 h-9 rounded-[10px] ui-soft items-center justify-center shrink-0">
                                 <VehicleIcon jenis={item.kendaraan.jenisKendaraan} />
                               </div>
                               <div className="min-w-0">
                                 <span className="ui-plate">
                                   {item.kendaraan.platNomor}
                                 </span>
-                                <span className="block text-xs ui-muted mt-1 max-w-[165px] xl:max-w-[210px] truncate">
+                                <span className="block text-xs ui-muted mt-1 max-w-[165px] 2xl:max-w-[210px] truncate">
                                   {item.kendaraan.merek.namaMerek}{" "}
                                   {item.kendaraan.modelTipe}
                                   {item.kilometerSaatServis ? (
@@ -689,7 +687,7 @@ function ServisListContent() {
                               </div>
                             </div>
                           </td>
-                          <td className="px-3.5 xl:px-5 py-3">
+                          <td className="px-3 2xl:px-5 py-3">
                             <Link
                               href={`/servis/${item.id}`}
                               className="font-bold font-tech text-xs hover:underline inline-flex items-center gap-1 whitespace-nowrap"
@@ -698,26 +696,26 @@ function ServisListContent() {
                               <Wrench className="w-3 h-3 shrink-0" aria-hidden="true" />
                               {item.noInvoice}
                             </Link>
-                            <p className="text-xs font-medium mt-0.5 max-w-[155px] xl:max-w-[190px] truncate">
+                            <p className="text-xs font-medium mt-0.5 max-w-[155px] 2xl:max-w-[190px] truncate">
                               {item.pelanggan.namaPelanggan}
                             </p>
                             <p className="text-[11px] ui-muted whitespace-nowrap">
                               {formatTanggalWaktu(item.tanggalMasuk)}
                             </p>
-                            <p className="xl:hidden text-[11px] ui-muted mt-0.5 max-w-[155px] truncate">
+                            <p className="2xl:hidden text-[11px] ui-muted mt-0.5 max-w-[155px] truncate">
                               Mekanik:{" "}
                               {item.mekanik?.namaMekanik || "Belum ditugaskan"}
                             </p>
                           </td>
-                          <td className="hidden xl:table-cell px-5 py-3 text-xs max-w-[140px] truncate">
+                          <td className="hidden 2xl:table-cell px-5 py-3 text-xs max-w-[140px] truncate">
                             {item.mekanik?.namaMekanik || (
                               <span className="ui-muted italic">
                                 Belum ditugaskan
                               </span>
                             )}
                           </td>
-                          <td className="px-3.5 xl:px-5 py-3 min-w-[116px] xl:min-w-[145px] space-y-1.5">
-                            <div className="flex flex-col xl:flex-row xl:items-center gap-1 xl:gap-1.5">
+                          <td className="px-3 2xl:px-5 py-3 min-w-[116px] 2xl:min-w-[145px] space-y-1.5">
+                            <div className="flex flex-col 2xl:flex-row 2xl:items-center gap-1 2xl:gap-1.5">
                               <span className={`${meta.badgeClass} w-fit`}>
                                 {meta.label}
                               </span>
@@ -731,9 +729,9 @@ function ServisListContent() {
                               <StepTrack status={item.status} />
                             )}
                           </td>
-                          <td className="px-3.5 xl:px-5 py-3 text-right whitespace-nowrap">
+                          <td className="px-3 2xl:px-5 py-3 text-right whitespace-nowrap">
                             {role !== "MEKANIK" && (
-                              <p className="font-bold font-tech text-xs xl:text-sm">
+                              <p className="font-bold font-tech text-xs 2xl:text-sm">
                                 {formatRupiah(item.totalBiaya)}
                               </p>
                             )}
@@ -742,11 +740,11 @@ function ServisListContent() {
                               {item._count.detailSukuCadang} suku cadang
                             </p>
                           </td>
-                          <td className="px-3.5 xl:px-5 py-3 text-right whitespace-nowrap">
-                            <div className="inline-flex items-center gap-1.5">
+                          <td className="px-3 2xl:px-5 py-3 text-right whitespace-nowrap">
+                            <div className="inline-flex items-center gap-1">
                               <Link
                                 href={`/servis/${item.id}`}
-                                className="ui-btn-soft min-h-[36px] inline-flex items-center gap-1 px-2.5 xl:px-3 text-xs"
+                                className="ui-btn-soft min-h-[36px] inline-flex items-center gap-1 px-2.5 2xl:px-3 text-xs"
                               >
                                 <Eye className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                                 Detail

@@ -60,17 +60,38 @@ export default function KendaraanHistoryPage() {
   const [data, setData] = useState<KendaraanDetail | null>(null);
   const [role, setRole] = useState("");
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  async function loadDetail() {
+    setLoading(true);
+    setError(null);
+    try {
+      const [meRes, kRes] = await Promise.all([
+        fetch("/api/auth/me"),
+        fetch(`/api/kendaraan/${params.id}`),
+      ]);
+      const [meJson, kJson] = await Promise.all([meRes.json(), kRes.json()]);
+      setRole(meJson.user?.role || "");
+      if (!kRes.ok) {
+        if (kRes.status === 404) {
+          setData(null);
+          return;
+        }
+        throw new Error(kJson.error || "Gagal memuat riwayat kendaraan.");
+      }
+      setData(kJson.data || null);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Gagal memuat riwayat kendaraan."
+      );
+      setData(null);
+    } finally {
+      setLoading(false);
+    }
+  }
 
   useEffect(() => {
-    Promise.all([
-      fetch("/api/auth/me").then((r) => r.json()),
-      fetch(`/api/kendaraan/${params.id}`).then((r) => r.json()),
-    ])
-      .then(([meJson, json]) => {
-        setRole(meJson.user?.role || "");
-        setData(json.data || null);
-      })
-      .finally(() => setLoading(false));
+    loadDetail();
   }, [params.id]);
 
   if (loading) {
@@ -94,6 +115,30 @@ export default function KendaraanHistoryPage() {
           <div className="h-32 ui-card animate-pulse" />
         </div>
         <div className="h-64 ui-card animate-pulse" />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div role="alert" className="p-6 ui-card st-DANGER text-sm space-y-3">
+        <p className="font-semibold">{error}</p>
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={loadDetail}
+            className="min-h-[40px] px-4 py-1.5 ui-btn-soft text-xs font-semibold"
+          >
+            Coba Lagi
+          </button>
+          <Link
+            href="/kendaraan"
+            className="text-xs font-semibold hover:underline inline-flex items-center gap-1.5"
+          >
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+            Kembali ke daftar kendaraan
+          </Link>
+        </div>
       </div>
     );
   }

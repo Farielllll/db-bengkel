@@ -75,6 +75,7 @@ export default function InvoicePrintPage() {
   const { showToast } = useToast();
   const [data, setData] = useState<InvoiceData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [printMode, setPrintMode] = useState<"a4" | "thermal">("a4");
 
   const bengkelName =
@@ -85,15 +86,66 @@ export default function InvoicePrintPage() {
   const bengkelPhone =
     process.env.NEXT_PUBLIC_BENGKEL_PHONE || "021-7890-1234 / 0812-3456-7890";
 
+  async function loadInvoice() {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/servis/${params.id}`);
+      const json = await res.json();
+      if (!res.ok) {
+        if (res.status === 404) {
+          setData(null);
+          return;
+        }
+        throw new Error(json.error || "Gagal memuat nota servis.");
+      }
+      setData(json.data || null);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Gagal memuat nota servis."
+      );
+      setData(null);
+    } finally {
+      setLoading(false);
+    }
+  }
+
   useEffect(() => {
-    fetch(`/api/servis/${params.id}`)
-      .then((r) => r.json())
-      .then((j) => setData(j.data || null))
-      .finally(() => setLoading(false));
+    loadInvoice();
   }, [params.id]);
 
   if (loading) {
-    return <p className="text-sm ui-muted">Menyiapkan nota servis...</p>;
+    return (
+      <div
+        role="status"
+        aria-live="polite"
+        aria-label="Menyiapkan nota servis"
+        className="space-y-4 max-w-4xl mx-auto"
+      >
+        <div className="h-12 w-full ui-card animate-pulse" />
+        <div className="h-[520px] w-full ui-card animate-pulse" />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div role="alert" className="p-6 ui-card st-DANGER text-sm space-y-3">
+        <p className="font-semibold">{error}</p>
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={loadInvoice}
+            className="min-h-[40px] px-4 py-1.5 ui-btn-soft text-xs font-semibold"
+          >
+            Coba Lagi
+          </button>
+          <Link href="/servis" className="text-xs font-semibold underline">
+            Kembali ke daftar Servis
+          </Link>
+        </div>
+      </div>
+    );
   }
 
   if (!data) {
@@ -101,7 +153,7 @@ export default function InvoicePrintPage() {
       <div className="p-6 ui-card st-DANGER text-sm">
         Nota tidak ditemukan.{" "}
         <Link href="/servis" className="font-semibold underline">
-          Kembali ke daftar Work Order
+          Kembali ke daftar Servis
         </Link>
       </div>
     );

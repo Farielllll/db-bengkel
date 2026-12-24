@@ -348,25 +348,25 @@ function SukuCadangContent() {
           <table className="w-full text-sm">
             <thead className="ui-thead text-xs">
               <tr>
-                <th className="px-3.5 xl:px-5 py-3.5 text-left font-semibold">
+                <th className="px-3 2xl:px-5 py-3.5 text-left font-semibold">
                   SKU &amp; Nama
                 </th>
-                <th className="px-3 xl:px-5 py-3.5 text-left font-semibold">
+                <th className="px-2.5 2xl:px-5 py-3.5 text-left font-semibold">
                   Kategori / Rak
                 </th>
                 {canManage && (
-                  <th className="px-3 xl:px-5 py-3.5 text-right font-semibold whitespace-nowrap">
+                  <th className="px-2.5 2xl:px-5 py-3.5 text-right font-semibold whitespace-nowrap">
                     Harga Beli
                   </th>
                 )}
                 {!isMekanik && (
-                  <th className="px-3 xl:px-5 py-3.5 text-right font-semibold whitespace-nowrap">
+                  <th className="px-2.5 2xl:px-5 py-3.5 text-right font-semibold whitespace-nowrap">
                     Harga Jual
                   </th>
                 )}
-                <th className="px-3 xl:px-5 py-3.5 text-center font-semibold">Stok</th>
+                <th className="px-2.5 2xl:px-5 py-3.5 text-center font-semibold">Stok</th>
                 {canManage && (
-                  <th className="px-3.5 xl:px-5 py-3.5 text-right font-semibold">Aksi</th>
+                  <th className="px-3 2xl:px-5 py-3.5 text-right font-semibold">Aksi</th>
                 )}
               </tr>
             </thead>
@@ -429,7 +429,7 @@ function SukuCadangContent() {
                   const isLow = item.stokSaatIni <= item.stokMinimum;
                   return (
                     <tr key={item.id} className="ui-table-row">
-                      <td className="px-3.5 xl:px-5 py-3.5 max-w-[200px] xl:max-w-[280px]">
+                      <td className="px-3 2xl:px-5 py-3.5 max-w-[190px] 2xl:max-w-[280px]">
                         <p className="font-bold leading-snug">
                           {item.namaSukuCadang}
                         </p>
@@ -440,7 +440,7 @@ function SukuCadangContent() {
                             : ""}
                         </p>
                       </td>
-                      <td className="px-3 xl:px-5 py-3.5 whitespace-nowrap">
+                      <td className="px-2.5 2xl:px-5 py-3.5 whitespace-nowrap">
                         <span className="ui-tag st-ANTRIAN !text-[11px] !py-0.5 !px-2">
                           {item.kategori.namaKategori}
                         </span>
@@ -449,16 +449,16 @@ function SukuCadangContent() {
                         </p>
                       </td>
                       {canManage && (
-                        <td className="px-3 xl:px-5 py-3.5 text-right font-tech text-xs xl:text-sm ui-muted whitespace-nowrap">
+                        <td className="px-2.5 2xl:px-5 py-3.5 text-right font-tech text-xs 2xl:text-sm ui-muted whitespace-nowrap">
                           {formatRupiah(item.hargaBeli)}
                         </td>
                       )}
                       {!isMekanik && (
-                        <td className="px-3 xl:px-5 py-3.5 text-right font-tech text-xs xl:text-sm font-bold whitespace-nowrap">
+                        <td className="px-2.5 2xl:px-5 py-3.5 text-right font-tech text-xs 2xl:text-sm font-bold whitespace-nowrap">
                           {formatRupiah(item.hargaJual)}
                         </td>
                       )}
-                      <td className="px-3 xl:px-5 py-3.5 text-center whitespace-nowrap">
+                      <td className="px-2.5 2xl:px-5 py-3.5 text-center whitespace-nowrap">
                         <span
                           className={`inline-flex items-center gap-1 ui-tag font-tech ${
                             isLow
@@ -479,26 +479,26 @@ function SukuCadangContent() {
                         </p>
                       </td>
                       {canManage && (
-                        <td className="px-3.5 xl:px-5 py-3.5 text-right whitespace-nowrap">
-                          <div className="inline-flex items-center gap-0.5 xl:gap-1">
+                        <td className="px-3 2xl:px-5 py-3.5 text-right whitespace-nowrap">
+                          <div className="inline-flex items-center gap-0.5 2xl:gap-1">
                             <Link
                               href={`/mutasi-stok?restockId=${item.id}`}
                               aria-label={`Restock ${item.namaSukuCadang}`}
                               title="Restock Cepat"
-                              className="min-h-[36px] inline-flex items-center gap-1 px-2 xl:px-2.5 py-1 ui-btn-soft ui-accent-text text-xs"
+                              className="min-h-[36px] inline-flex items-center gap-1 px-2 2xl:px-2.5 py-1 ui-btn-soft ui-accent-text text-xs"
                             >
                               <PackagePlus
                                 className="w-3.5 h-3.5 shrink-0"
                                 aria-hidden="true"
                               />
-                              <span className="hidden xl:inline">Restock</span>
+                              <span className="hidden 2xl:inline">Restock</span>
                             </Link>
                             <button
                               type="button"
                               onClick={() => openEdit(item)}
                               aria-label={`Edit suku cadang ${item.namaSukuCadang}`}
                               title="Edit"
-                              className="min-w-[34px] xl:min-w-[38px] min-h-[36px] xl:min-h-[38px] inline-flex items-center justify-center ui-btn-ghost ui-muted ui-hover-accent"
+                              className="min-w-[34px] 2xl:min-w-[38px] min-h-[36px] 2xl:min-h-[38px] inline-flex items-center justify-center ui-btn-ghost ui-muted ui-hover-accent"
                             >
                               <Pencil className="w-4 h-4" aria-hidden="true" />
                             </button>
@@ -507,7 +507,7 @@ function SukuCadangContent() {
                               onClick={() => setDeleteTarget(item)}
                               aria-label={`Hapus suku cadang ${item.namaSukuCadang}`}
                               title="Hapus"
-                              className="min-w-[34px] xl:min-w-[38px] min-h-[36px] xl:min-h-[38px] inline-flex items-center justify-center ui-btn-ghost ui-danger-text"
+                              className="min-w-[34px] 2xl:min-w-[38px] min-h-[36px] 2xl:min-h-[38px] inline-flex items-center justify-center ui-btn-ghost ui-danger-text"
                             >
                               <Trash2 className="w-4 h-4" aria-hidden="true" />
                             </button>

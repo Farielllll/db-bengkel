@@ -296,7 +296,7 @@ export function AppShell({ user, lowStockCount = 0, children }: AppShellProps) {
         }`}
       >
         {/* Brand Header */}
-        <div className="px-4 pt-5 pb-3 flex items-center justify-between gap-2">
+        <div className="px-4 pt-4 pb-2 flex items-center justify-between gap-2">
           <Link
             href="/dashboard"
             onClick={() => setSidebarOpen(false)}
@@ -340,20 +340,20 @@ export function AppShell({ user, lowStockCount = 0, children }: AppShellProps) {
         </div>
 
         {/* Navigation Links */}
-        <nav className="flex-1 overflow-y-auto px-3 py-2 space-y-5">
+        <nav className="flex-1 overflow-y-auto px-3 py-1.5 space-y-3.5 ui-scroll-thin">
           {groups.map((group) => {
             const items = visibleNav.filter((i) => i.group === group);
             if (items.length === 0) return null;
             return (
               <div key={group}>
                 <p
-                  className={`px-3 mb-1.5 text-xs font-semibold ui-muted ${
+                  className={`px-3 mb-1 text-[11px] font-semibold ui-muted ${
                     collapsed ? "lg:hidden" : ""
                   }`}
                 >
                   {group}
                 </p>
-                <div className="space-y-1">
+                <div className="space-y-0.5">
                   {items.map((item) => {
                     const Icon = ICON_MAP[item.icon] || LayoutDashboard;
                     const active =
@@ -380,7 +380,7 @@ export function AppShell({ user, lowStockCount = 0, children }: AppShellProps) {
                         }
                         aria-current={active ? "page" : undefined}
                         onClick={() => setSidebarOpen(false)}
-                        className={`ui-nav-btn relative min-h-[44px] flex items-center justify-between gap-2.5 px-3 py-2.5 text-sm ${
+                        className={`ui-nav-btn relative min-h-[44px] lg:min-h-[38px] flex items-center justify-between gap-2.5 px-3 py-2 lg:py-1.5 text-sm ${
                           active ? "is-active" : ""
                         } ${collapsed ? "lg:justify-center lg:px-0" : ""}`}
                       >
@@ -514,14 +514,14 @@ export function AppShell({ user, lowStockCount = 0, children }: AppShellProps) {
               <button
                 type="button"
                 onClick={() => setCmdOpen(true)}
-                className="hidden xl:inline-flex items-center justify-between gap-3 px-3.5 min-h-[40px] w-56 2xl:w-64 ui-btn-soft text-xs font-normal"
+                className="hidden xl:inline-flex items-center justify-between gap-3 px-3.5 min-h-[40px] w-60 2xl:w-64 ui-btn-soft text-xs font-normal"
               >
                 <span className="inline-flex items-center gap-2 ui-muted truncate">
                   <Search className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   <span className="truncate">
                     {canAccessServis
                       ? "Cari plat, nota, stok..."
-                      : "Cari suku cadang, SKU..."}
+                      : "Cari SKU, stok, rak..."}
                   </span>
                 </span>
                 <kbd className="font-tech text-[11px] px-1.5 py-0.5 rounded-[6px] ui-card shrink-0">
