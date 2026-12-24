@@ -82,7 +82,7 @@ export default function InvoicePrintPage() {
     process.env.NEXT_PUBLIC_BENGKEL_NAME || "Bengkel Faye";
   const bengkelAddress =
     process.env.NEXT_PUBLIC_BENGKEL_ADDRESS ||
-    "Jl. Raya Otomotif No. 88, Jakarta Selatan";
+    "Jl. Tirtomoyo, Kota Malang";
   const bengkelPhone =
     process.env.NEXT_PUBLIC_BENGKEL_PHONE || "021-7890-1234 / 0812-3456-7890";
 
